@@ -1,0 +1,193 @@
+{
+  "config": {
+    "experiment": "E2_distillation",
+    "data": {
+      "name": "P19",
+      "history": 24,
+      "patch_size": 3.75,
+      "stride": 3.75,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "tpatchgnn",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "random_dropout:0.1",
+        "random_dropout:0.25",
+        "random_dropout:0.4",
+        "temporal_stride:2",
+        "burst:0.2",
+        "burst:0.3",
+        "variable_dropout:0.2",
+        "local_mask:0.3"
+      ],
+      "num_views": 2,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": true,
+      "teacher_type": "frozen",
+      "teacher_ckpt": "results/raw_cls/bench_P19_tpatchgnn_vanilla_s4/model.pt",
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 4
+  },
+  "info": {
+    "name": "P19",
+    "task": "classification",
+    "input_dim": 34,
+    "n_class": 2,
+    "d_static": 6,
+    "history": 60,
+    "pred_window": 0,
+    "patch_size": 3.75,
+    "stride": 3.75,
+    "npatch": 16,
+    "maxlen": 0,
+    "batch_size": 32,
+    "split_idx": 1,
+    "n_train": 31042,
+    "n_val": 3880,
+    "n_test": 3881,
+    "n_train_batches": 245,
+    "n_val_batches": 122,
+    "n_test_batches": 122
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.3007790744304657,
+      "ce": 0.3007790744304657,
+      "acc": 92.50193249162587,
+      "f1": 69.63025349735676,
+      "precision": 65.44807050185226,
+      "recall": 78.99300684038884,
+      "auroc": 89.51992567234724,
+      "auprc": 54.41145763593826,
+      "mae": 10.480074327652758,
+      "condition": "identity",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.29774677873241384
+    },
+    "random_dropout:0.7": {
+      "mse": 0.23533999919891357,
+      "ce": 0.23533999919891357,
+      "acc": 95.23318732285495,
+      "f1": 72.09546813939343,
+      "precision": 72.03496646605211,
+      "recall": 72.1563593168341,
+      "auroc": 86.73404169082937,
+      "auprc": 49.51123725734091,
+      "mae": 13.265958309170628,
+      "condition": "random_dropout:0.7",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.2976716470853535
+    },
+    "temporal_stride:3": {
+      "mse": 0.3088058829307556,
+      "ce": 0.3088058829307556,
+      "acc": 92.21850038649832,
+      "f1": 68.98716157574988,
+      "precision": 64.86746634130196,
+      "recall": 78.56914591790287,
+      "auroc": 89.42576899813557,
+      "auprc": 54.107190217043225,
+      "mae": 10.574231001864433,
+      "condition": "temporal_stride:3",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.29761801672731286
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.23005013167858124,
+      "ce": 0.23005013167858124,
+      "acc": 95.54238598299408,
+      "f1": 73.46781998141914,
+      "precision": 73.8015082143819,
+      "recall": 73.14477056325646,
+      "auroc": 86.49506456903056,
+      "auprc": 50.10583573857572,
+      "mae": 13.50493543096944,
+      "condition": "variable_dropout:0.5",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.29768927814234963
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.41190779209136963,
+      "ce": 0.41190779209136963,
+      "acc": 87.63205359443442,
+      "f1": 61.31700915328007,
+      "precision": 58.78013092344404,
+      "recall": 73.41360033921345,
+      "auroc": 82.75397359871798,
+      "auprc": 27.21052702804195,
+      "mae": 17.246026401282023,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.2976579476926352
+    }
+  },
+  "summary": {
+    "clean_mse": 0.3007790744304657,
+    "mean_shift_mse": 0.296525951474905,
+    "mean_degradation": -0.01414035522123373,
+    "worst_mse": 0.41190779209136963,
+    "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+    "mean_unseen_mse": 0.296525951474905,
+    "mean_unseen_degradation": -0.01414035522123373
+  },
+  "cost": {
+    "n_params": 185204,
+    "train_time_per_epoch_s": 17.17135420598482,
+    "total_train_time_s": 326.25572991371155,
+    "epochs_run": 19,
+    "peak_gpu_mem_mb": 2745.70068359375,
+    "infer_ms_per_series": 0.29774677873241384
+  },
+  "best": {
+    "val_mse": 0.292368084192276,
+    "epoch": 8
+  },
+  "run": {
+    "name": "bench_P19_tpatchgnn_opera_s4",
+    "seed": 4,
+    "config_path": "configs/P19_distillation.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E2_distillation",
+    "dataset": "P19"
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "config": {
+    "experiment": "E2_distillation",
+    "data": {
+      "name": "P12",
+      "history": 48,
+      "patch_size": 6,
+      "stride": 6,
+      "batch_size": 8,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "grafiti",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "random_dropout:0.1",
+        "random_dropout:0.25",
+        "random_dropout:0.4",
+        "temporal_stride:2",
+        "burst:0.2",
+        "burst:0.3",
+        "variable_dropout:0.2",
+        "local_mask:0.3"
+      ],
+      "num_views": 2,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": true,
+      "teacher_type": "frozen",
+      "teacher_ckpt": "results/raw_cls/bench_P12_grafiti_vanilla_s3/model.pt",
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 3
+  },
+  "info": {
+    "name": "P12",
+    "task": "classification",
+    "input_dim": 36,
+    "n_class": 2,
+    "d_static": 9,
+    "history": 48,
+    "pred_window": 0,
+    "patch_size": 6.0,
+    "stride": 6.0,
+    "npatch": 8,
+    "maxlen": 0,
+    "batch_size": 8,
+    "split_idx": 1,
+    "n_train": 9590,
+    "n_val": 1199,
+    "n_test": 1199,
+    "n_train_batches": 1035,
+    "n_val_batches": 150,
+    "n_test_batches": 150
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.3831639885902405,
+      "ce": 0.3831639885902405,
+      "acc": 81.15095913261051,
+      "f1": 68.54698672114402,
+      "precision": 66.13236161428932,
+      "recall": 76.17566643882434,
+      "auroc": 84.86360529422731,
+      "auprc": 47.34092009851712,
+      "mae": 15.136394705772688,
+      "condition": "identity",
+      "n_series": 1199,
+      "infer_ms_per_series": 1.498457190391916
+    },
+    "random_dropout:0.7": {
+      "mse": 0.3598822057247162,
+      "ce": 0.3598822057247162,
+      "acc": 83.15262718932443,
+      "f1": 65.88722126446496,
+      "precision": 64.67850049652432,
+      "recall": 67.634996582365,
+      "auroc": 80.93270365997638,
+      "auprc": 39.51727948474709,
+      "mae": 19.067296340023617,
+      "condition": "random_dropout:0.7",
+      "n_series": 1199,
+      "infer_ms_per_series": 1.497244616167261
+    },
+    "temporal_stride:3": {
+      "mse": 0.38602617383003235,
+      "ce": 0.38602617383003235,
+      "acc": 81.31776480400333,
+      "f1": 68.60346585117227,
+      "precision": 66.17709614298862,
+      "recall": 75.99453178400547,
+      "auroc": 84.82383645063071,
+      "auprc": 47.474871174533526,
+      "mae": 15.176163549369292,
+      "condition": "temporal_stride:3",
+      "n_series": 1199,
+      "infer_ms_per_series": 1.4969441570571504
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.34185779094696045,
+      "ce": 0.34185779094696045,
+      "acc": 84.98748957464554,
+      "f1": 66.28613204363964,
+      "precision": 66.37793444930378,
+      "recall": 66.19617224880383,
+      "auroc": 81.26949605418505,
+      "auprc": 37.819553945784634,
+      "mae": 18.730503945814945,
+      "condition": "variable_dropout:0.5",
+      "n_series": 1199,
+      "infer_ms_per_series": 1.4978880878286227
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.3660818338394165,
+      "ce": 0.3660818338394165,
+      "acc": 83.4862385321101,
+      "f1": 68.50062095978092,
+      "precision": 66.53924566768603,
+      "recall": 71.97881066302119,
+      "auroc": 82.28049462499224,
+      "auprc": 45.210883497717234,
+      "mae": 17.719505375007756,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 1199,
+      "infer_ms_per_series": 1.4969749784747992
+    }
+  },
+  "summary": {
+    "clean_mse": 0.3831639885902405,
+    "mean_shift_mse": 0.36346200108528137,
+    "mean_degradation": -0.05141920454854805,
+    "worst_mse": 0.38602617383003235,
+    "worst_condition": "temporal_stride:3",
+    "mean_unseen_mse": 0.36346200108528137,
+    "mean_unseen_degradation": -0.05141920454854805
+  },
+  "cost": {
+    "n_params": 184323,
+    "train_time_per_epoch_s": 85.27093397776285,
+    "total_train_time_s": 1279.0640096664429,
+    "epochs_run": 15,
+    "peak_gpu_mem_mb": 4337.30810546875,
+    "infer_ms_per_series": 1.498457190391916
+  },
+  "best": {
+    "val_mse": 0.39429041743278503,
+    "epoch": 1
+  },
+  "run": {
+    "name": "bench_P12_grafiti_opera_s3",
+    "seed": 3,
+    "config_path": "configs/P12_distillation.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E2_distillation",
+    "dataset": "P12"
+  }
+}

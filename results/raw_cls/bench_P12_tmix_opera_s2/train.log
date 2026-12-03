@@ -1,0 +1,33 @@
+run bench_P12_tmix_opera_s2 | device cuda:0 | params 1608962 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P12_tmix_vanilla_s2/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 2, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 5.48833 val_mse 0.48407 best 0.48407@0 (52.2s)
+epoch 001 loss 0.81748 val_mse 0.42309 best 0.42309@1 (51.3s)
+epoch 002 loss 0.71008 val_mse 0.46821 best 0.42309@1 (51.4s)
+epoch 003 loss 0.67771 val_mse 0.45643 best 0.42309@1 (51.3s)
+epoch 004 loss 0.68504 val_mse 0.46015 best 0.42309@1 (51.3s)
+epoch 005 loss 4990.44333 val_mse 0.64334 best 0.42309@1 (51.3s)
+epoch 006 loss 2.93693 val_mse 0.53168 best 0.42309@1 (51.3s)
+epoch 007 loss 2.07641 val_mse 0.52711 best 0.42309@1 (51.3s)
+epoch 008 loss 1.68816 val_mse 0.55388 best 0.42309@1 (51.3s)
+epoch 009 loss 1.57771 val_mse 0.55904 best 0.42309@1 (51.3s)
+epoch 010 loss 1.57425 val_mse 0.51241 best 0.42309@1 (51.3s)
+epoch 011 loss 974.27893 val_mse 0.66723 best 0.42309@1 (51.5s)
+epoch 012 loss 2.39415 val_mse 0.62098 best 0.42309@1 (51.3s)
+epoch 013 loss 1.95323 val_mse 0.54742 best 0.42309@1 (51.3s)
+epoch 014 loss 1.69239 val_mse 0.55799 best 0.42309@1 (51.3s)
+early stop
+  [identity                                  ] CE 0.3962  acc 81.32  AUROC 81.32 AUPRC 40.39
+  [random_dropout:0.7                        ] CE 0.4874  acc 75.98  AUROC 79.15 AUPRC 34.68
+  [temporal_stride:3                         ] CE 0.4125  acc 81.48  AUROC 81.60 AUPRC 41.35
+  [variable_dropout:0.5                      ] CE 0.4503  acc 78.15  AUROC 78.83 AUPRC 35.89
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.4401  acc 79.15  AUROC 80.77 AUPRC 38.70
+best {'val_mse': 0.42308884859085083, 'epoch': 1} -> results/raw_cls/bench_P12_tmix_opera_s2/results.json
+summary {
+  "clean_mse": 0.39621564745903015,
+  "mean_shift_mse": 0.4475981965661049,
+  "mean_degradation": 0.12968329099720333,
+  "worst_mse": 0.48743486404418945,
+  "worst_condition": "random_dropout:0.7",
+  "mean_unseen_mse": 0.4475981965661049,
+  "mean_unseen_degradation": 0.12968329099720333
+}

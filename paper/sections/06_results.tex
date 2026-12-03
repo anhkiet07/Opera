@@ -1,0 +1,516 @@
+\section{Results}
+\label{sec:results}
+
+We evaluate whether OPERA improves robustness to observation-process shift, how its two components contribute, and how well the resulting robustness transfers beyond the observation processes seen during training. We first compare the baseline model with OPERA across the full benchmark, then examine the contributions of observation-process augmentation and privileged observation self-distillation. Finally, we evaluate generalisation to unseen observation processes, study the additional benefit of hard observation-process mining in OPERA++, and report the computational cost.
+
+\subsection{OPERA reduces sensitivity to observation-process shift}
+\label{sec:results-main}
+
+\begin{table*}[t]
+\centering
+\caption{Forecasting under observation-process shift, averaged over four shifted evaluation conditions. All values $\times 10^{-2}$. Lower is better. Mean $\pm$ std over 5 seeds. Bold marks the better of each pair.}
+\label{tab:main-forecast}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lll|rr|rr|rr}
+\toprule
+\multicolumn{9}{c}{\cellcolor{gray!10}\textsc{QuITE}} \\
+\cmidrule(lr){1-9}
+Dataset & Horizon & Metric & iTransformer & $+$OPERA & PatchTST & $+$OPERA & TimeMixer & $+$OPERA \\
+\addlinespace[2pt]
+\midrule
+
+\multirow{6}{*}{PhysioNet}
+& $12\to36\,h$ & MSE
+& 1.18{\scriptsize$\pm$0.10} & \textbf{0.70}{\scriptsize$\pm$0.01}
+& 6.26{\scriptsize$\pm$0.23} & \textbf{4.23}{\scriptsize$\pm$0.09}
+& 6.16{\scriptsize$\pm$0.08} & \textbf{4.00}{\scriptsize$\pm$0.02} \\
+& & MAE
+& 5.96{\scriptsize$\pm$0.31} & \textbf{4.57}{\scriptsize$\pm$0.10}
+& 15.85{\scriptsize$\pm$0.33} & \textbf{12.08}{\scriptsize$\pm$0.05}
+& 15.73{\scriptsize$\pm$0.11} & \textbf{12.06}{\scriptsize$\pm$0.09} \\
+\addlinespace[2pt]
+& $24\to24\,h$ & MSE
+& 1.89{\scriptsize$\pm$0.39} & \textbf{0.67}{\scriptsize$\pm$0.01}
+& 5.41{\scriptsize$\pm$0.20} & \textbf{3.71}{\scriptsize$\pm$0.11}
+& 5.66{\scriptsize$\pm$0.18} & \textbf{3.51}{\scriptsize$\pm$0.06} \\
+& & MAE
+& 7.51{\scriptsize$\pm$0.74} & \textbf{4.28}{\scriptsize$\pm$0.05}
+& 14.08{\scriptsize$\pm$0.34} & \textbf{10.25}{\scriptsize$\pm$0.08}
+& 14.54{\scriptsize$\pm$0.32} & \textbf{10.42}{\scriptsize$\pm$0.14} \\
+\addlinespace[2pt]
+& $36\to12\,h$ & MSE
+& 2.31{\scriptsize$\pm$0.11} & \textbf{0.67}{\scriptsize$\pm$0.02}
+& 6.00{\scriptsize$\pm$0.41} & \textbf{3.49}{\scriptsize$\pm$0.07}
+& 6.00{\scriptsize$\pm$0.54} & \textbf{3.24}{\scriptsize$\pm$0.08} \\
+& & MAE
+& 8.34{\scriptsize$\pm$0.30} & \textbf{4.27}{\scriptsize$\pm$0.12}
+& 15.00{\scriptsize$\pm$0.44} & \textbf{9.84}{\scriptsize$\pm$0.18}
+& 14.86{\scriptsize$\pm$0.92} & \textbf{9.72}{\scriptsize$\pm$0.06} \\
+
+\addlinespace[2pt]
+\midrule
+
+\multirow{6}{*}{Activity}
+& $1000\to3000\,ms$ & MSE
+& 3.17{\scriptsize$\pm$0.33} & \textbf{0.64}{\scriptsize$\pm$0.09}
+& 4.56{\scriptsize$\pm$1.46} & \textbf{0.92}{\scriptsize$\pm$0.16}
+& 4.08{\scriptsize$\pm$0.76} & \textbf{0.78}{\scriptsize$\pm$0.03} \\
+& & MAE
+& 13.67{\scriptsize$\pm$0.88} & \textbf{5.39}{\scriptsize$\pm$0.34}
+& 16.42{\scriptsize$\pm$3.94} & \textbf{6.32}{\scriptsize$\pm$0.37}
+& 15.41{\scriptsize$\pm$2.50} & \textbf{5.86}{\scriptsize$\pm$0.12} \\
+\addlinespace[2pt]
+& $2000\to2000\,ms$ & MSE
+& 5.75{\scriptsize$\pm$0.58} & \textbf{0.53}{\scriptsize$\pm$0.02}
+& 7.70{\scriptsize$\pm$0.63} & \textbf{0.75}{\scriptsize$\pm$0.07}
+& 8.22{\scriptsize$\pm$0.27} & \textbf{0.68}{\scriptsize$\pm$0.01} \\
+& & MAE
+& 20.45{\scriptsize$\pm$1.28} & \textbf{4.78}{\scriptsize$\pm$0.06}
+& 24.05{\scriptsize$\pm$1.26} & \textbf{5.66}{\scriptsize$\pm$0.22}
+& 25.13{\scriptsize$\pm$0.52} & \textbf{5.38}{\scriptsize$\pm$0.05} \\
+\addlinespace[2pt]
+& $3000\to1000\,ms$ & MSE
+& 6.67{\scriptsize$\pm$0.82} & \textbf{0.44}{\scriptsize$\pm$0.02}
+& 9.26{\scriptsize$\pm$1.20} & \textbf{1.17}{\scriptsize$\pm$1.05}
+& 10.00{\scriptsize$\pm$0.52} & \textbf{0.62}{\scriptsize$\pm$0.01} \\
+& & MAE
+& 22.17{\scriptsize$\pm$1.69} & \textbf{4.31}{\scriptsize$\pm$0.15}
+& 26.71{\scriptsize$\pm$1.98} & \textbf{6.43}{\scriptsize$\pm$2.05}
+& 27.75{\scriptsize$\pm$0.74} & \textbf{5.08}{\scriptsize$\pm$0.13} \\
+
+\addlinespace[2pt]
+\midrule
+
+\multirow{6}{*}{USHCN}
+& $24\to1\,mo$ & MSE
+& 56.4{\scriptsize$\pm$2.0} & \textbf{53.8}{\scriptsize$\pm$0.6}
+& 61.3{\scriptsize$\pm$0.7} & \textbf{58.8}{\scriptsize$\pm$0.5}
+& 64.7{\scriptsize$\pm$9.2} & \textbf{59.9}{\scriptsize$\pm$2.5} \\
+& & MAE
+& 34.9{\scriptsize$\pm$1.0} & \textbf{32.7}{\scriptsize$\pm$0.6}
+& 37.7{\scriptsize$\pm$1.8} & \textbf{35.4}{\scriptsize$\pm$1.3}
+& 40.5{\scriptsize$\pm$5.5} & \textbf{37.4}{\scriptsize$\pm$2.0} \\
+\addlinespace[2pt]
+& $24\to6\,mo$ & MSE
+& 53.7{\scriptsize$\pm$0.4} & \textbf{53.0}{\scriptsize$\pm$0.3}
+& 60.3{\scriptsize$\pm$0.4} & \textbf{59.2}{\scriptsize$\pm$0.6}
+& 73.5{\scriptsize$\pm$7.7} & \textbf{70.2}{\scriptsize$\pm$9.5} \\
+& & MAE
+& 31.9{\scriptsize$\pm$0.7} & \textbf{31.5}{\scriptsize$\pm$0.9}
+& 37.6{\scriptsize$\pm$1.2} & \textbf{36.0}{\scriptsize$\pm$0.6}
+& 46.1{\scriptsize$\pm$4.6} & \textbf{43.0}{\scriptsize$\pm$6.6} \\
+\addlinespace[2pt]
+& $24\to12\,mo$ & MSE
+& 55.3{\scriptsize$\pm$0.5} & \textbf{53.6}{\scriptsize$\pm$0.5}
+& 61.2{\scriptsize$\pm$0.7} & \textbf{59.4}{\scriptsize$\pm$0.6}
+& \textbf{65.9}{\scriptsize$\pm$8.2} & 75.2{\scriptsize$\pm$8.3} \\
+& & MAE
+& 33.4{\scriptsize$\pm$1.1} & \textbf{32.2}{\scriptsize$\pm$0.6}
+& 37.7{\scriptsize$\pm$1.6} & \textbf{36.0}{\scriptsize$\pm$0.6}
+& \textbf{40.4}{\scriptsize$\pm$3.3} & 47.1{\scriptsize$\pm$5.9} \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\begin{table*}[t]
+\centering
+\caption{Classification under observation-process shift, averaged over four shifted evaluation conditions. Higher is better. Mean $\pm$ std over 5 seeds. Columns as in Table~\ref{tab:main-forecast}. Bold marks the better of each pair.}
+\label{tab:main-classify}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{ll|rr|rr|rr}
+\toprule
+\multicolumn{8}{c}{\cellcolor{gray!10}\textsc{QuITE}} \\
+\cmidrule(lr){1-8}
+Dataset & Metric & iTransformer & $+$OPERA & PatchTST & $+$OPERA & TimeMixer & $+$OPERA \\
+\addlinespace[2pt]
+\midrule
+
+P12 mortality & AUROC & 81.18{\scriptsize$\pm$1.37} & \textbf{82.42}{\scriptsize$\pm$0.92} & 81.92{\scriptsize$\pm$1.07} & \textbf{83.39}{\scriptsize$\pm$0.46} & 81.49{\scriptsize$\pm$1.67} & \textbf{81.85}{\scriptsize$\pm$1.51} \\
+ & AUPRC & 39.63{\scriptsize$\pm$1.79} & \textbf{41.87}{\scriptsize$\pm$1.66} & 42.44{\scriptsize$\pm$1.51} & \textbf{44.59}{\scriptsize$\pm$1.12} & 40.84{\scriptsize$\pm$3.33} & \textbf{41.51}{\scriptsize$\pm$2.43} \\
+\addlinespace[2pt]
+\midrule
+P19 sepsis & AUROC & 82.24{\scriptsize$\pm$3.41} & \textbf{83.21}{\scriptsize$\pm$3.36} & 81.65{\scriptsize$\pm$2.32} & \textbf{82.86}{\scriptsize$\pm$2.24} & \textbf{78.72}{\scriptsize$\pm$4.27} & 74.01{\scriptsize$\pm$12.96} \\
+ & AUPRC & 48.38{\scriptsize$\pm$7.83} & \textbf{51.71}{\scriptsize$\pm$3.36} & 40.93{\scriptsize$\pm$11.91} & \textbf{41.96}{\scriptsize$\pm$13.56} & \textbf{33.05}{\scriptsize$\pm$15.29} & 25.28{\scriptsize$\pm$12.64} \\
+\addlinespace[2pt]
+\midrule
+PAM activity & accuracy & 64.68{\scriptsize$\pm$1.96} & \textbf{77.14}{\scriptsize$\pm$0.73} & 72.50{\scriptsize$\pm$0.37} & \textbf{75.22}{\scriptsize$\pm$0.43} & 71.74{\scriptsize$\pm$1.89} & \textbf{73.16}{\scriptsize$\pm$1.42} \\
+ & precision & 76.34{\scriptsize$\pm$1.00} & \textbf{82.87}{\scriptsize$\pm$0.73} & 79.15{\scriptsize$\pm$1.29} & \textbf{81.19}{\scriptsize$\pm$0.88} & 78.95{\scriptsize$\pm$1.32} & \textbf{79.79}{\scriptsize$\pm$1.49} \\
+ & recall & 63.27{\scriptsize$\pm$2.37} & \textbf{77.29}{\scriptsize$\pm$0.81} & 72.23{\scriptsize$\pm$0.99} & \textbf{75.09}{\scriptsize$\pm$0.64} & 71.05{\scriptsize$\pm$2.66} & \textbf{73.17}{\scriptsize$\pm$1.89} \\
+ & macro F1 & 65.92{\scriptsize$\pm$2.42} & \textbf{79.11}{\scriptsize$\pm$0.70} & 74.16{\scriptsize$\pm$0.70} & \textbf{77.01}{\scriptsize$\pm$0.44} & 72.97{\scriptsize$\pm$2.07} & \textbf{74.99}{\scriptsize$\pm$1.18} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Forecasting under observation-process shift, averaged over the four shifted conditions, for architectures built for irregular sampling. Clean values for the same runs are in Table~\ref{tab:irr-fc-clean}. All values $\times 10^{-2}$. Lower is better. $\Delta$ is the relative change in error from the backbone to $+$OPERA, so positive favours OPERA throughout; for AUROC and accuracy it is computed on $100-$metric so that the two tasks are comparable. Mean $\pm$ std over five seeds. Bold marks the better of each pair.}
+\label{tab:irr-fc-shift}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll|rrr|rrr|rrr}
+\toprule
+\multicolumn{11}{c}{\cellcolor{gray!10}\textit{Purpose-built irregular architectures}} \\
+\cmidrule(lr){1-11}
+Dataset & Metric & GRU-D & $+$OPERA & $\Delta$ & mTAND & $+$OPERA & $\Delta$ & Warpformer & $+$OPERA & $\Delta$ \\
+\addlinespace[2pt]
+\midrule
+Activity & MSE & 1.946{\scriptsize$\pm$0.219} & \textbf{0.443}{\scriptsize$\pm$0.005} & $+77.2$\% & 1.239{\scriptsize$\pm$0.073} & \textbf{0.422}{\scriptsize$\pm$0.015} & $+65.9$\% & 1.342{\scriptsize$\pm$0.016} & \textbf{0.905}{\scriptsize$\pm$0.091} & $+32.6$\% \\
+USHCN 24$\to$12\,mo & MSE & \textbf{65.3}{\scriptsize$\pm$1.2} & 68.0{\scriptsize$\pm$1.8} & $-4.2$\% & 65.8{\scriptsize$\pm$3.5} & \textbf{64.6}{\scriptsize$\pm$4.4} & $+1.8$\% & \textbf{70.6}{\scriptsize$\pm$4.9} & 71.0{\scriptsize$\pm$3.9} & $-0.6$\% \\
+\addlinespace[1pt]
+\cmidrule(lr){2-11}
+\textit{mean} & $\Delta$ &  &  & $+36.5$\% &  &  & $+33.9$\% &  &  & $+16.0$\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Classification under observation-process shift, averaged over the four shifted conditions, for architectures built for irregular sampling. Clean values for the same runs are in Table~\ref{tab:irr-cls-clean}. Higher is better. $\Delta$ is the relative change in error from the backbone to $+$OPERA, so positive favours OPERA throughout; for AUROC and accuracy it is computed on $100-$metric so that the two tasks are comparable. Mean $\pm$ std over five seeds. Bold marks the better of each pair.}
+\label{tab:irr-cls-shift}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll|rrr|rrr|rrr}
+\toprule
+\multicolumn{11}{c}{\cellcolor{gray!10}\textit{Purpose-built irregular architectures}} \\
+\cmidrule(lr){1-11}
+Dataset & Metric & GRU-D & $+$OPERA & $\Delta$ & mTAND & $+$OPERA & $\Delta$ & Warpformer & $+$OPERA & $\Delta$ \\
+\addlinespace[2pt]
+\midrule
+P12 mortality & AUROC & 80.14{\scriptsize$\pm$2.23} & \textbf{82.46}{\scriptsize$\pm$2.20} & $+11.7$\% & 83.67{\scriptsize$\pm$0.50} & \textbf{84.77}{\scriptsize$\pm$0.27} & $+6.7$\% & 75.44{\scriptsize$\pm$1.58} & \textbf{76.92}{\scriptsize$\pm$0.67} & $+6.0$\% \\
+P19 sepsis & AUROC & 81.90{\scriptsize$\pm$1.24} & \textbf{84.71}{\scriptsize$\pm$0.53} & $+15.5$\% & 75.37{\scriptsize$\pm$0.78} & \textbf{77.97}{\scriptsize$\pm$1.92} & $+10.6$\% & 79.94{\scriptsize$\pm$2.25} & \textbf{84.05}{\scriptsize$\pm$0.53} & $+20.5$\% \\
+PAM activity & accuracy & 70.39{\scriptsize$\pm$2.17} & \textbf{78.41}{\scriptsize$\pm$1.40} & $+27.1$\% & 74.96{\scriptsize$\pm$1.13} & \textbf{81.36}{\scriptsize$\pm$0.95} & $+25.5$\% & 55.10{\scriptsize$\pm$4.33} & \textbf{65.25}{\scriptsize$\pm$1.61} & $+22.6$\% \\
+\addlinespace[1pt]
+\cmidrule(lr){2-11}
+\textit{mean} & $\Delta$ &  &  & $+18.1$\% &  &  & $+14.3$\% &  &  & $+16.4$\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\begin{table*}[t]
+\centering
+\caption{Forecasting on the clean observation process, no shift imposed, for architectures built for irregular sampling. This is the in-distribution reference for Table~\ref{tab:main-forecast}. All values $\times 10^{-2}$. All values $\times 10^{-2}$. Lower is better. Mean $\pm$ std over 5 seeds. Bold marks the better of each pair.}
+\label{tab:ushcn}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll|rrr|rrr}
+\toprule
+\multicolumn{9}{c}{\cellcolor{gray!10}\textsc{QuITE}} \\
+\cmidrule(lr){1-9}
+Dataset & Horizon & Metric & iTransformer & $+$OPERA & $\Delta$ & PatchTST & $+$OPERA & $\Delta$ \\
+\addlinespace[2pt]
+\midrule
+
+\multirow{8}{*}{USHCN}
+& 24$\to$1\,mo & MSE & 52.9 & \textbf{51.6} & $+2.5$\% & \textbf{51.2} & 51.6 & $-0.7$\% \\
+& & MAE & 32.4 & \textbf{31.4} & $+3.1$\% & 30.9 & \textbf{30.6} & $+0.8$\% \\
+
+& 24$\to$6\,mo & MSE & \textbf{50.9} & 51.2 & $-0.7$\% & \textbf{51.3} & 52.5 & $-2.2$\% \\
+& & MAE & \textbf{30.3} & 31.1 & $-2.6$\% & 31.4 & \textbf{30.9} & $+1.5$\% \\
+
+& 24$\to$12\,mo & MSE & 52.2 & \textbf{51.6} & $+1.2$\% & \textbf{51.6} & 52.3 & $-1.3$\% \\
+& & MAE & 32.4 & \textbf{31.8} & $+1.9$\% & \textbf{30.5} & 30.7 & $-0.7$\% \\
+\addlinespace[2pt]
+\midrule
+& \textit{mean} & MSE &  &  & $+1.0$\% &  &  & $-1.4$\% \\
+& \textit{mean} & MAE &  &  & $+0.8$\% &  &  & $+0.5$\% \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{table*}[t]
+\centering
+\caption{Classification on the \emph{clean} observation process, no shift imposed. Higher is better, and $\Delta$ is the change in points from the backbone to $+$OPERA, so positive favours OPERA. Mean $\pm$ std over 5 seeds. Columns as in Table~\ref{tab:main-classify}, which reports the same runs under shift; this table is the in-distribution reference for it. The lower block is not a clean version of the upper one: those two settings are a different hospital and a different region, so their observation process differs from training without us imposing anything. The mean $\Delta$ rows average over the cells of their block and so mix metric families; they indicate direction, not effect size. Bold marks the better of each pair.}
+\label{tab:clean-classify}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{ll|rrr|rrr}
+\toprule
+\multicolumn{8}{c}{\cellcolor{gray!10}\textsc{QuITE}} \\
+\cmidrule(lr){1-8}
+Dataset & Metric & iTransformer & $+$OPERA & $\Delta$ & PatchTST & $+$OPERA & $\Delta$ \\
+\addlinespace[2pt]
+\midrule
+\multicolumn{8}{l}{\textit{Same source as training}} \\
+\addlinespace[1pt]
+P12 mortality & AUROC & 84.56{\scriptsize$\pm$0.94} & \textbf{84.89}{\scriptsize$\pm$1.11} & $+0.32$ & 84.71{\scriptsize$\pm$0.68} & \textbf{85.69}{\scriptsize$\pm$0.41} & $+0.98$ \\
+ & AUPRC & 44.97{\scriptsize$\pm$1.38} & \textbf{45.05}{\scriptsize$\pm$2.21} & $+0.09$ & 47.23{\scriptsize$\pm$1.31} & \textbf{48.93}{\scriptsize$\pm$1.43} & $+1.69$ \\
+P19 sepsis & AUROC & 84.69{\scriptsize$\pm$4.86} & \textbf{85.01}{\scriptsize$\pm$4.12} & $+0.32$ & 83.65{\scriptsize$\pm$3.97} & \textbf{84.21}{\scriptsize$\pm$3.13} & $+0.56$ \\
+ & AUPRC & 51.14{\scriptsize$\pm$9.77} & \textbf{52.90}{\scriptsize$\pm$4.38} & $+1.76$ & \textbf{40.61}{\scriptsize$\pm$13.69} & 38.93{\scriptsize$\pm$16.08} & $-1.68$ \\
+PAM activity & accuracy & \textbf{89.06}{\scriptsize$\pm$1.14} & 88.35{\scriptsize$\pm$0.58} & $-0.71$ & \textbf{87.49}{\scriptsize$\pm$0.91} & 87.00{\scriptsize$\pm$0.49} & $-0.49$ \\
+ & precision & \textbf{90.45}{\scriptsize$\pm$0.82} & 89.20{\scriptsize$\pm$0.77} & $-1.24$ & \textbf{89.30}{\scriptsize$\pm$0.89} & 88.27{\scriptsize$\pm$0.75} & $-1.03$ \\
+ & recall & \textbf{90.19}{\scriptsize$\pm$1.11} & 90.00{\scriptsize$\pm$0.47} & $-0.19$ & \textbf{88.80}{\scriptsize$\pm$1.11} & 88.36{\scriptsize$\pm$0.44} & $-0.44$ \\
+ & macro F1 & \textbf{90.25}{\scriptsize$\pm$0.97} & 89.54{\scriptsize$\pm$0.59} & $-0.71$ & \textbf{88.92}{\scriptsize$\pm$0.91} & 88.26{\scriptsize$\pm$0.50} & $-0.66$ \\
+\addlinespace[2pt]
+\midrule
+\multicolumn{8}{l}{\textit{Native shift: a different source}} \\
+\addlinespace[1pt]
+P19 held-out hospital & AUROC & 79.63{\scriptsize$\pm$1.89} & \textbf{79.85}{\scriptsize$\pm$3.73} & $+0.22$ & \textbf{73.73}{\scriptsize$\pm$2.02} & 73.24{\scriptsize$\pm$3.63} & $-0.48$ \\
+ & AUPRC & \textbf{37.58}{\scriptsize$\pm$1.78} & 36.40{\scriptsize$\pm$6.71} & $-1.18$ & 23.09{\scriptsize$\pm$5.75} & \textbf{24.17}{\scriptsize$\pm$4.58} & $+1.08$ \\
+eICU different region & AUROC & 75.63{\scriptsize$\pm$1.82} & \textbf{76.89}{\scriptsize$\pm$1.65} & $+1.26$ & \textbf{75.60}{\scriptsize$\pm$2.48} & 73.63{\scriptsize$\pm$2.98} & $-1.97$ \\
+ & AUPRC & 23.84{\scriptsize$\pm$4.13} & \textbf{25.04}{\scriptsize$\pm$5.26} & $+1.20$ & \textbf{24.08}{\scriptsize$\pm$4.31} & 20.32{\scriptsize$\pm$4.78} & $-3.76$ \\
+\addlinespace[1pt]
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+\begin{table*}[t]
+\centering
+\caption{Forecasting on the clean observation process, no shift imposed, for architectures built for irregular sampling. This is the in-distribution reference for Table~\ref{tab:irr-fc-shift}. All values $\times 10^{-2}$. Lower is better. $\Delta$ is the relative change in error from the backbone to $+$OPERA, so positive favours OPERA throughout; for AUROC and accuracy it is computed on $100-$metric so that the two tasks are comparable. Mean $\pm$ std over five seeds. Bold marks the better of each pair.}
+\label{tab:irr-fc-clean}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll|rrr|rrr|rrr}
+\toprule
+\multicolumn{11}{c}{\cellcolor{gray!10}\textit{Purpose-built irregular architectures}} \\
+\cmidrule(lr){1-11}
+Dataset & Metric & GRU-D & $+$OPERA & $\Delta$ & mTAND & $+$OPERA & $\Delta$ & Warpformer & $+$OPERA & $\Delta$ \\
+\addlinespace[2pt]
+\midrule
+Activity & MSE & \textbf{0.292}{\scriptsize$\pm$0.002} & 0.301{\scriptsize$\pm$0.002} & $-3.1$\% & \textbf{0.307}{\scriptsize$\pm$0.007} & 0.311{\scriptsize$\pm$0.003} & $-1.3$\% & 1.037{\scriptsize$\pm$0.108} & \textbf{0.874}{\scriptsize$\pm$0.092} & $+15.7$\% \\
+USHCN 24$\to$12\,mo & MSE & \textbf{62.3}{\scriptsize$\pm$1.6} & 66.1{\scriptsize$\pm$1.8} & $-6.0$\% & \textbf{62.4}{\scriptsize$\pm$4.1} & 63.1{\scriptsize$\pm$4.5} & $-1.2$\% & \textbf{68.3}{\scriptsize$\pm$4.7} & 69.3{\scriptsize$\pm$3.8} & $-1.4$\% \\
+\addlinespace[1pt]
+\cmidrule(lr){2-11}
+\textit{mean} & $\Delta$ &  &  & $-4.6$\% &  &  & $-1.3$\% &  &  & $+7.1$\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Classification on the clean observation process, no shift imposed, for architectures built for irregular sampling. This is the in-distribution reference for Table~\ref{tab:irr-cls-shift}. Higher is better. $\Delta$ is the relative change in error from the backbone to $+$OPERA, so positive favours OPERA throughout; for AUROC and accuracy it is computed on $100-$metric so that the two tasks are comparable. Mean $\pm$ std over five seeds. Bold marks the better of each pair.}
+\label{tab:irr-cls-clean}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll|rrr|rrr|rrr}
+\toprule
+\multicolumn{11}{c}{\cellcolor{gray!10}\textit{Purpose-built irregular architectures}} \\
+\cmidrule(lr){1-11}
+Dataset & Metric & GRU-D & $+$OPERA & $\Delta$ & mTAND & $+$OPERA & $\Delta$ & Warpformer & $+$OPERA & $\Delta$ \\
+\addlinespace[2pt]
+\midrule
+P12 mortality & AUROC & 83.62{\scriptsize$\pm$1.60} & \textbf{84.32}{\scriptsize$\pm$1.73} & $+4.3$\% & 87.22{\scriptsize$\pm$0.50} & \textbf{87.47}{\scriptsize$\pm$0.46} & $+2.0$\% & 77.62{\scriptsize$\pm$1.58} & \textbf{78.09}{\scriptsize$\pm$0.59} & $+2.1$\% \\
+P19 sepsis & AUROC & 89.01{\scriptsize$\pm$1.07} & \textbf{89.75}{\scriptsize$\pm$0.74} & $+6.7$\% & 80.55{\scriptsize$\pm$1.29} & \textbf{80.82}{\scriptsize$\pm$2.57} & $+1.4$\% & \textbf{88.28}{\scriptsize$\pm$1.17} & 87.93{\scriptsize$\pm$0.94} & $-3.1$\% \\
+PAM activity & accuracy & 88.43{\scriptsize$\pm$1.66} & \textbf{89.48}{\scriptsize$\pm$1.15} & $+9.1$\% & 89.21{\scriptsize$\pm$0.92} & \textbf{89.93}{\scriptsize$\pm$0.52} & $+6.6$\% & 70.37{\scriptsize$\pm$6.57} & \textbf{75.06}{\scriptsize$\pm$2.73} & $+15.8$\% \\
+\addlinespace[1pt]
+\cmidrule(lr){2-11}
+\textit{mean} & $\Delta$ &  &  & $+6.7$\% &  &  & $+3.3$\% &  &  & $+5.0$\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+% \begin{table*}[t]
+% \centering
+% \caption{Forecasting under observation-process shift, averaged over four shifted evaluation conditions. All values $\times 10^{-2}$. Lower is better. Mean $\pm$ std over 5 seeds. Bold marks the better of each pair.}
+% \label{tab:main-forecast}
+% \small
+% \setlength{\tabcolsep}{3.5pt}
+% \begin{tabular}{ll|rr|rr|rr}
+% \toprule
+% \multicolumn{8}{c}{\cellcolor{gray!10}\textsc{QuITE}} \\
+% \cmidrule(lr){1-8}
+% Dataset & Horizon & iTransformer & $+$OPERA & PatchTST & $+$OPERA & TimeMixer & $+$OPERA \\
+% \addlinespace[2pt]
+% \midrule
+
+% PhysioNet & 24$\to$24\,h & 1.89{\scriptsize$\pm$0.39} & \textbf{0.67}{\scriptsize$\pm$0.02} & 5.41{\scriptsize$\pm$0.20} & \textbf{3.71}{\scriptsize$\pm$0.11} & 5.66{\scriptsize$\pm$0.18} & \textbf{3.51}{\scriptsize$\pm$0.06} \\
+% \addlinespace[2pt]
+% \midrule
+% Activity & 3000$\to$1000\,ms & 6.67{\scriptsize$\pm$0.82} & \textbf{0.44}{\scriptsize$\pm$0.02} & 9.26{\scriptsize$\pm$1.20} & \textbf{1.17}{\scriptsize$\pm$1.05} & 10.00{\scriptsize$\pm$0.52} & \textbf{0.62}{\scriptsize$\pm$0.01} \\
+% \addlinespace[2pt]
+% \midrule
+% USHCN & 24$\to$1\,mo & 56.4{\scriptsize$\pm$2.0} & \textbf{53.8}{\scriptsize$\pm$0.6} & 61.3{\scriptsize$\pm$0.7} & \textbf{58.8}{\scriptsize$\pm$0.5} & 64.7{\scriptsize$\pm$9.2} & \textbf{59.9}{\scriptsize$\pm$2.5} \\
+% \addlinespace[2pt]
+% \midrule
+% USHCN & 24$\to$12\,mo & 55.3{\scriptsize$\pm$0.5} & \textbf{53.6}{\scriptsize$\pm$0.5} & 61.2{\scriptsize$\pm$0.7} & \textbf{59.4}{\scriptsize$\pm$0.6} & \textbf{65.9}{\scriptsize$\pm$8.2} & 75.2{\scriptsize$\pm$8.3} \\
+% \bottomrule
+% \end{tabular}
+% \end{table*}
+
+
+
+% \begin{table*}[t]
+% \centering
+% \caption{Classification under observation-process shift, averaged over four shifted evaluation conditions. Higher is better. Mean $\pm$ std over 5 seeds. Columns as in Table~\ref{tab:main-forecast}. Bold marks the better of each pair.}
+% \label{tab:main-classify}
+% \small
+% \setlength{\tabcolsep}{3.5pt}
+% \begin{tabular}{ll|rr|rr|rr}
+% \toprule
+% \multicolumn{8}{c}{\cellcolor{gray!10}\textsc{QuITE}} \\
+% \cmidrule(lr){1-8}
+% Dataset & Metric & iTransformer & $+$OPERA & PatchTST & $+$OPERA & TimeMixer & $+$OPERA \\
+% \addlinespace[2pt]
+% \midrule
+
+% P12 mortality & AUROC & 80.62{\scriptsize$\pm$1.78} & \textbf{82.32}{\scriptsize$\pm$1.03} & 81.95{\scriptsize$\pm$1.31} & \textbf{83.30}{\scriptsize$\pm$1.09} & 80.65{\scriptsize$\pm$1.16} & \textbf{81.45}{\scriptsize$\pm$1.93} \\
+% \addlinespace[2pt]
+% \midrule
+% P19 sepsis & AUROC & 84.21{\scriptsize$\pm$1.55} & \textbf{86.93}{\scriptsize$\pm$1.40} & 80.30{\scriptsize$\pm$1.92} & \textbf{82.48}{\scriptsize$\pm$1.70} & \textbf{75.65}{\scriptsize$\pm$14.53} & 68.49{\scriptsize$\pm$14.31} \\
+% \addlinespace[2pt]
+% \midrule
+% PAM activity & accuracy & 67.82{\scriptsize$\pm$3.66} & \textbf{77.54}{\scriptsize$\pm$0.98} & 71.93{\scriptsize$\pm$0.54} & \textbf{75.30}{\scriptsize$\pm$0.92} & 71.25{\scriptsize$\pm$1.21} & \textbf{73.57}{\scriptsize$\pm$1.19} \\
+% \bottomrule
+% \end{tabular}
+% \end{table*}
+
+
+
+\textbf{Main result.}
+OPERA consistently reduces the performance degradation caused by observation-process shift while maintaining comparable performance under the original observation process.
+
+\todo{MAIN TABLE. Rows: dataset $\times$ task $\times$ architecture. Columns should report clean performance, shifted performance for the baseline, shifted performance for OPERA, and corresponding degradation $\Delta$. Include mean and worst-case degradation where appropriate.}
+
+\todo{REPORT THE CENTRAL RESULT. State the aggregate reduction in sensitivity across the benchmark, followed by the strongest and weakest settings. Use placeholders until final numbers are available.}
+
+\todo{INTERPRETATION. Emphasize that OPERA changes the model's sensitivity to the observation process rather than simply improving clean-data performance.}
+
+\subsection{The two components of OPERA provide complementary robustness}
+\label{sec:results-ablation}
+
+We next isolate the contribution of the two components of OPERA. Observation-process augmentation exposes the model to variation in how histories are observed, while privileged observation self-distillation provides task-level supervision from a richer view of the same history.
+
+\todo{ABLATION TABLE. Baseline, augmentation only, privileged observation self-distillation only if available, and full OPERA. Report clean performance, shifted performance, and degradation.}
+
+\todo{DESCRIBE WHETHER AUGMENTATION PROVIDES THE PRIMARY GAIN AND WHETHER SELF-DISTILLATION PROVIDES AN ADDITIONAL GAIN BEYOND AUGMENTATION. Do not claim complementarity unless the ablation supports it.}
+
+\subsection{Privileged observation provides additional supervision beyond augmentation}
+\label{sec:results-posd}
+
+\todo{FOCUS SPECIFICALLY ON POSD. Compare augmentation against augmentation + POSD under matched training conditions.}
+
+\todo{REPORT THE CHANGE IN SHIFTED PERFORMANCE AND $\Delta$. Explain that the teacher receives a richer observation of the same history and supplies a task-level target, while inference remains restricted to the deployment observation.}
+
+\todo{OPTIONAL FIGURE. Show teacher/student predictions or robustness curves if they provide mechanistic evidence rather than simply repeating the ablation table.}
+
+\subsection{OPERA generalises beyond the observation processes seen during training}
+\label{sec:results-unseen}
+
+\todo{UNSEEN-GENERALISATION TABLE. Compare performance on observation processes included in the training mixture against processes held out entirely from training. Distinguish unseen severity from genuinely unseen process families if both are evaluated.}
+
+\todo{REPORT WHETHER THE ROBUSTNESS GAIN PERSISTS ON UNSEEN PROCESSES. Avoid implying that the model memorises specific observation processes unless the experiment establishes this.}
+
+\subsection{The gap grows with the severity of the shift}
+\label{sec:q-severity}
+
+\textbf{Claim.} The more an observation process removes, the more a conventionally trained model loses, and the
+larger the share of that loss OPERA recovers; this holds beyond the severities OPERA is trained on and, for
+natively irregular backbones, costs almost nothing on the dataset's own observation process.
+
+\textbf{Evidence.} Figures~\ref{fig:curve} and~\ref{fig:curve-regular} score the severity benchmark of
+Section~\ref{sec:sev-setup} along each dimension of the observation process, for every backbone. Pooled over the 42
+cells with natively irregular backbones, vanilla error rises by $54\%$ of its clean value at random dropout $0.7$, by
+$16\%$ at stride $4$ and by $239\%$ at variable dropout $0.5$; OPERA's error rises by $16\%$, $8\%$ and $62\%$ of the
+same reference. OPERA's reduction over vanilla grows with severity in every setting and dimension, with a single
+exception of one point (NOAA ISD, variable dropout $0.3\to0.4$; Figure~\ref{fig:by-dataset}). For the three backbones
+of Table~\ref{tab:severity} it is positive in all eight settings: $12$--$26\%$ at random dropout $0.7$, $3$--$8\%$ at
+stride $3$ and $13$--$86\%$ at variable dropout $0.5$, with the two arms within $-1.7\%$ to $+1.6\%$ of each other on
+the clean condition. Across all 74 cells of the benchmark, OPERA's mean reduction on the unseen conditions is positive
+in every cell (Appendix~\ref{app:sev-grid}); the cells in which it costs more than $5\%$ on clean data are all
+regular-grid backbones. Warpformer is the one backbone whose OPERA error \emph{falls} when observations are dropped at
+random; we have no explanation for this and draw no conclusion from it.
+
+\emph{Regular-grid backbones} (Figure~\ref{fig:curve-regular}) lose far more without OPERA: pooled over 32 cells, error
+rises by $868\%$, $717\%$ and $766\%$ at the same three points, against $90\%$, $24\%$ and $288\%$ with it, at a clean
+cost of $6.5\%$.
+\emph{Classification} (Figure~\ref{fig:curve-cls}) shows smaller gaps, and OPERA is ahead of vanilla at the hardest
+severity of every axis for seven of the eight backbones. With irregular backbones the error at random
+dropout $0.7$ and variable dropout $0.5$ rises by $57\%$ and $94\%$ for vanilla and by $21\%$ and $54\%$ for OPERA. With
+regular-grid backbones OPERA is $6.5\%$ worse on clean data and only pulls ahead at the harsher severities ($27\%$
+against $38\%$, and $77\%$ against $91\%$); on P19 it stays behind throughout, because one TMix seed ends near chance
+(Figure~\ref{fig:cls-by-dataset}).
+
+\textbf{Interpretation.} The recovery follows the damage. The variable axis, where removing half of the channels
+multiplies vanilla error by forty on NOAA ISD and by more than seven on VitalDB and on Activity at the 2000\,ms
+split (Table~\ref{tab:severity}), is where OPERA reduces error most, by $66$--$86\%$ on those three settings; the timing axis, where vanilla loses least, is where OPERA helps least, and on
+NOAA ISD and CGMacros its stride-$3$ gain is under twice the seed standard deviation. USHCN, whose error is
+dominated by what the history can predict at all rather than by how it is recorded, gains least overall. The
+shaded half of each curve lies inside the training mixture, so the gain there is expected; the evidence for
+generalisation is the unshaded half, where for natively irregular backbones the reduction keeps growing. The claim is accordingly scoped to deficiencies
+of the \emph{observation process}: recordings that are sparser, coarser in time or missing whole channels. The
+benchmark removes observations and never perturbs values, so it says nothing about measurement noise, label
+error, or missingness that depends on the unobserved value.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_irregular.pdf}
+\caption{Forecasting with natively irregular backbones: error against observation-process severity. Values are relative
+to the same cell's vanilla clean MSE: $0$ is as good as clean vanilla and $-100\%$ is twice its error. Each row pools
+the settings of one backbone (geometric mean, five paired seeds per setting); vertical scales differ between panels.
+Grey marks the severities inside the OPERA training mixture.}
+\label{fig:curve}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_regular.pdf}
+\caption{Forecasting with regular-grid backbones; as Figure~\ref{fig:curve}.}
+\label{fig:curve-regular}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_classification.pdf}
+\caption{Classification by backbone, pooled over P12, P19 and PAM; as Figure~\ref{fig:curve}, with error $100-$AUROC on
+P12 and P19 and $100-$accuracy on PAM. TMix is pulled down by one P19 seed that ends near chance; without that seed OPERA
+is $2\%$ worse than vanilla on clean data instead of $17\%$.}
+\label{fig:curve-cls}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Severity benchmark at three conditions outside the training mixture (mean over GRU-D,
+GraFITi and t-PatchGNN). V and O: test-MSE increase of vanilla and OPERA over their \emph{own} clean MSE. Red.:
+OPERA's MSE reduction over vanilla at that condition, mean $\pm$ standard deviation over five paired seeds.
+Clean: OPERA's clean MSE relative to vanilla's.}
+\label{tab:severity}
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{random dropout $0.7$} & \multicolumn{3}{c}{stride $3$} & \multicolumn{3}{c}{variable dropout $0.5$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+setting & clean & V & O & red. & V & O & red. & V & O & red. \\
+\midrule
+Activity 1000$\to$3000\,ms & $-1.4\%$ & $+73\%$ & $+28\%$ & $26.0\pm3.1$ & $+13\%$ & $+6\%$ & $7.2\pm1.3$ & $+339\%$ & $+103\%$ & $46.7\pm6.5$ \\
+Activity 2000$\to$2000\,ms & $-0.8\%$ & $+50\%$ & $+22\%$ & $19.2\pm1.3$ & $+15\%$ & $+9\%$ & $5.4\pm2.2$ & $+749\%$ & $+115\%$ & $65.7\pm8.4$ \\
+PhysioNet 12$\to$36\,h & $-1.7\%$ & $+50\%$ & $+29\%$ & $14.9\pm1.4$ & $+10\%$ & $+5\%$ & $6.2\pm1.5$ & $+60\%$ & $+34\%$ & $16.4\pm0.7$ \\
+PhysioNet 36$\to$12\,h & $-1.2\%$ & $+52\%$ & $+34\%$ & $12.4\pm0.9$ & $+10\%$ & $+6\%$ & $3.9\pm1.3$ & $+173\%$ & $+59\%$ & $41.5\pm4.8$ \\
+USHCN 24$\to$6\,mo & $+1.0\%$ & $+31\%$ & $+11\%$ & $13.3\pm1.1$ & $+14\%$ & $+2\%$ & $7.9\pm1.3$ & $+35\%$ & $+16\%$ & $12.8\pm2.8$ \\
+CGMacros & $+0.3\%$ & $+59\%$ & $+29\%$ & $17.8\pm2.5$ & $+39\%$ & $+30\%$ & $5.6\pm3.0$ & $+175\%$ & $+79\%$ & $32.5\pm2.4$ \\
+NOAA ISD & $+1.6\%$ & $+97\%$ & $+40\%$ & $24.6\pm3.9$ & $+32\%$ & $+22\%$ & $5.1\pm3.8$ & $+3920\%$ & $+404\%$ & $85.7\pm2.6$ \\
+VitalDB & $-1.0\%$ & $+63\%$ & $+13\%$ & $23.4\pm1.1$ & $+15\%$ & $+13\%$ & $3.2\pm1.5$ & $+634\%$ & $+35\%$ & $80.4\pm2.7$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{OPERA++ improves robustness when hard processes extend the training distribution}
+\label{sec:results-hard-mining}
+
+\todo{COMPARE OPERA AND OPERA++ USING THE SAME CANDIDATE POOL. Report mean and worst-case shifted performance.}
+
+\todo{SHOW THAT HARD MINING IDENTIFIES PROCESSES ON WHICH THE CURRENT MODEL IS PARTICULARLY SENSITIVE.}
+
+\todo{IMPORTANT BOUNDARY CONDITION. If OPERA++ only helps when the candidate pool contains processes harsher than the ordinary training mixture, state this explicitly rather than presenting hard mining as universally beneficial.}
+
+\subsection{Robustness does not require additional inference-time computation}
+\label{sec:results-cost}
+
+\todo{COST TABLE. Report parameter count, inference latency, memory, and any relevant training-time overhead for the baseline and OPERA.}
+
+\todo{STATE CLEARLY THAT THE TEACHER AND PRIVILEGED OBSERVATION ARE USED ONLY DURING TRAINING. OPERA DOES NOT REQUIRE THE RICHER OBSERVATION OR TEACHER AT INFERENCE.}
+
+\subsection{Summary of empirical findings}
+\label{sec:results-summary}
+
+\todo{OPTIONAL. A short closing paragraph synthesising the empirical evidence: OPERA reduces sensitivity to observation-process shift, the components contribute distinct gains, robustness transfers to unseen processes, and OPERA++ can further improve robustness when hard processes are available.}

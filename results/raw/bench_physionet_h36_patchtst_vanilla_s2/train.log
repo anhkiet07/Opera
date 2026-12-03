@@ -1,0 +1,53 @@
+run bench_physionet_h36_patchtst_vanilla_s2 | device cuda:0 | params 126913 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 36, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "patchtst", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 2, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.01916 val_mse 0.03491 best 0.03491@0 (55.9s)
+epoch 001 loss 0.01026 val_mse 0.01124 best 0.01124@1 (55.5s)
+epoch 002 loss 0.00996 val_mse 0.01088 best 0.01088@2 (53.7s)
+epoch 003 loss 0.00949 val_mse 0.01050 best 0.01050@3 (53.8s)
+epoch 004 loss 0.00935 val_mse 0.01024 best 0.01024@4 (53.6s)
+epoch 005 loss 0.00939 val_mse 0.01048 best 0.01024@4 (53.8s)
+epoch 006 loss 0.00901 val_mse 0.01012 best 0.01012@6 (53.5s)
+epoch 007 loss 0.00911 val_mse 0.00992 best 0.00992@7 (53.4s)
+epoch 008 loss 0.00915 val_mse 0.01040 best 0.00992@7 (55.5s)
+epoch 009 loss 0.00908 val_mse 0.01044 best 0.00992@7 (56.1s)
+epoch 010 loss 0.00887 val_mse 0.00978 best 0.00978@10 (54.2s)
+epoch 011 loss 0.00910 val_mse 0.00968 best 0.00968@11 (54.5s)
+epoch 012 loss 0.00904 val_mse 0.01031 best 0.00968@11 (55.1s)
+epoch 013 loss 0.00883 val_mse 0.01023 best 0.00968@11 (53.8s)
+epoch 014 loss 0.00887 val_mse 0.00968 best 0.00968@14 (53.0s)
+epoch 015 loss 0.00927 val_mse 0.00988 best 0.00968@14 (54.1s)
+epoch 016 loss 0.00896 val_mse 0.01022 best 0.00968@14 (54.0s)
+epoch 017 loss 0.00875 val_mse 0.01026 best 0.00968@14 (53.5s)
+epoch 018 loss 0.00913 val_mse 0.01006 best 0.00968@14 (54.0s)
+epoch 019 loss 0.00892 val_mse 0.00983 best 0.00968@14 (55.1s)
+epoch 020 loss 0.00900 val_mse 0.01017 best 0.00968@14 (56.5s)
+epoch 021 loss 0.00898 val_mse 0.00999 best 0.00968@14 (54.8s)
+epoch 022 loss 0.00877 val_mse 0.00944 best 0.00944@22 (49.3s)
+epoch 023 loss 0.00885 val_mse 0.00954 best 0.00944@22 (44.9s)
+epoch 024 loss 0.00866 val_mse 0.00920 best 0.00920@24 (38.1s)
+epoch 025 loss 0.00887 val_mse 0.01039 best 0.00920@24 (55.3s)
+epoch 026 loss 0.00884 val_mse 0.01014 best 0.00920@24 (55.2s)
+epoch 027 loss 0.00869 val_mse 0.00989 best 0.00920@24 (52.1s)
+epoch 028 loss 0.00879 val_mse 0.01013 best 0.00920@24 (45.4s)
+epoch 029 loss 0.00890 val_mse 0.01033 best 0.00920@24 (41.8s)
+epoch 030 loss 0.00859 val_mse 0.00974 best 0.00920@24 (53.0s)
+epoch 031 loss 0.00873 val_mse 0.00939 best 0.00920@24 (54.5s)
+epoch 032 loss 0.00873 val_mse 0.01016 best 0.00920@24 (53.1s)
+epoch 033 loss 0.00860 val_mse 0.00941 best 0.00920@24 (54.4s)
+epoch 034 loss 0.00883 val_mse 0.00957 best 0.00920@24 (54.3s)
+early stop
+  [identity                                  ] MSE 0.00908  MAE 0.04737
+  [random_dropout:0.7                        ] MSE 0.07565  MAE 0.18008
+  [temporal_stride:3                         ] MSE 0.05041  MAE 0.13380
+  [variable_dropout:0.5                      ] MSE 0.06951  MAE 0.15043
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.06746  MAE 0.16032
+best {'val_mse': 0.009199288673698902, 'epoch': 24} -> results/raw/bench_physionet_h36_patchtst_vanilla_s2/results.json
+summary {
+  "clean_mse": 0.009082798846065998,
+  "mean_shift_mse": 0.06575769279152155,
+  "mean_degradation": 6.239805032124316,
+  "worst_mse": 0.07564633339643478,
+  "worst_condition": "random_dropout:0.7",
+  "mean_unseen_mse": 0.06575769279152155,
+  "mean_unseen_degradation": 6.239805032124316
+}

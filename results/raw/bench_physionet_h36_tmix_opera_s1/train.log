@@ -1,0 +1,50 @@
+run bench_physionet_h36_tmix_opera_s1 | device cuda:0 | params 938177 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 36, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw/bench_physionet_h36_tmix_vanilla_s1/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.05031 val_mse 0.01450 best 0.01450@0 (23.1s)
+epoch 001 loss 0.02066 val_mse 0.01334 best 0.01334@1 (22.4s)
+epoch 002 loss 0.01984 val_mse 0.01319 best 0.01319@2 (22.7s)
+epoch 003 loss 0.01854 val_mse 0.01128 best 0.01128@3 (22.6s)
+epoch 004 loss 0.01812 val_mse 0.01080 best 0.01080@4 (22.5s)
+epoch 005 loss 0.01892 val_mse 0.01115 best 0.01080@4 (22.4s)
+epoch 006 loss 0.01837 val_mse 0.01069 best 0.01069@6 (22.5s)
+epoch 007 loss 0.01651 val_mse 0.01085 best 0.01069@6 (22.4s)
+epoch 008 loss 0.01818 val_mse 0.01066 best 0.01066@8 (22.6s)
+epoch 009 loss 0.01852 val_mse 0.01099 best 0.01066@8 (22.5s)
+epoch 010 loss 0.01796 val_mse 0.01105 best 0.01066@8 (22.5s)
+epoch 011 loss 0.01781 val_mse 0.01036 best 0.01036@11 (22.5s)
+epoch 012 loss 0.01823 val_mse 0.01084 best 0.01036@11 (22.5s)
+epoch 013 loss 0.01691 val_mse 0.01089 best 0.01036@11 (22.5s)
+epoch 014 loss 0.01739 val_mse 0.01051 best 0.01036@11 (22.5s)
+epoch 015 loss 0.01805 val_mse 0.01065 best 0.01036@11 (22.5s)
+epoch 016 loss 0.01781 val_mse 0.01084 best 0.01036@11 (22.5s)
+epoch 017 loss 0.01695 val_mse 0.01052 best 0.01036@11 (23.2s)
+epoch 018 loss 0.01775 val_mse 0.01060 best 0.01036@11 (24.0s)
+epoch 019 loss 0.01813 val_mse 0.01093 best 0.01036@11 (22.5s)
+epoch 020 loss 0.01739 val_mse 0.01055 best 0.01036@11 (22.4s)
+epoch 021 loss 0.01731 val_mse 0.01032 best 0.01032@21 (22.4s)
+epoch 022 loss 0.01845 val_mse 0.01073 best 0.01032@21 (22.6s)
+epoch 023 loss 0.01792 val_mse 0.01053 best 0.01032@21 (22.4s)
+epoch 024 loss 0.01760 val_mse 0.01041 best 0.01032@21 (22.6s)
+epoch 025 loss 0.01742 val_mse 0.01062 best 0.01032@21 (22.7s)
+epoch 026 loss 0.01821 val_mse 0.01069 best 0.01032@21 (22.5s)
+epoch 027 loss 0.01730 val_mse 0.01061 best 0.01032@21 (22.4s)
+epoch 028 loss 0.01773 val_mse 0.01043 best 0.01032@21 (22.5s)
+epoch 029 loss 0.01687 val_mse 0.01063 best 0.01032@21 (22.6s)
+epoch 030 loss 0.01890 val_mse 0.01081 best 0.01032@21 (22.5s)
+epoch 031 loss 0.01756 val_mse 0.01105 best 0.01032@21 (22.4s)
+early stop
+  [identity                                  ] MSE 0.00995  MAE 0.05756
+  [random_dropout:0.7                        ] MSE 0.02628  MAE 0.08918
+  [temporal_stride:3                         ] MSE 0.01018  MAE 0.05723
+  [variable_dropout:0.5                      ] MSE 0.05992  MAE 0.14313
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.03129  MAE 0.09572
+best {'val_mse': 0.010317901149392128, 'epoch': 21} -> results/raw/bench_physionet_h36_tmix_opera_s1/results.json
+summary {
+  "clean_mse": 0.009953088127076626,
+  "mean_shift_mse": 0.03191799623891711,
+  "mean_degradation": 2.206843527496417,
+  "worst_mse": 0.05992266163229942,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.03191799623891711,
+  "mean_unseen_degradation": 2.206843527496417
+}

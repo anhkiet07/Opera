@@ -1,0 +1,41 @@
+run bench_PAM_mtand_vanilla_s1 | device cuda:0 | params 73800 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.02991 val_mse 0.69630 best 0.69630@0 (0.8s)
+epoch 001 loss 0.60915 val_mse 0.62127 best 0.62127@1 (0.5s)
+epoch 002 loss 0.53403 val_mse 0.58108 best 0.58108@2 (0.5s)
+epoch 003 loss 0.50150 val_mse 0.52571 best 0.52571@3 (0.5s)
+epoch 004 loss 0.46152 val_mse 0.51742 best 0.51742@4 (0.5s)
+epoch 005 loss 0.42484 val_mse 0.52899 best 0.51742@4 (0.5s)
+epoch 006 loss 0.40586 val_mse 0.50526 best 0.50526@6 (0.5s)
+epoch 007 loss 0.37596 val_mse 0.46799 best 0.46799@7 (0.5s)
+epoch 008 loss 0.34564 val_mse 0.46163 best 0.46163@8 (0.5s)
+epoch 009 loss 0.32786 val_mse 0.47942 best 0.46163@8 (0.5s)
+epoch 010 loss 0.29743 val_mse 0.51406 best 0.46163@8 (0.5s)
+epoch 011 loss 0.27490 val_mse 0.47046 best 0.46163@8 (0.5s)
+epoch 012 loss 0.25620 val_mse 0.44428 best 0.44428@12 (0.5s)
+epoch 013 loss 0.24943 val_mse 0.46549 best 0.44428@12 (0.5s)
+epoch 014 loss 0.21507 val_mse 0.46645 best 0.44428@12 (0.5s)
+epoch 015 loss 0.20089 val_mse 0.45597 best 0.44428@12 (0.5s)
+epoch 016 loss 0.18536 val_mse 0.48439 best 0.44428@12 (0.5s)
+epoch 017 loss 0.18135 val_mse 0.52774 best 0.44428@12 (0.5s)
+epoch 018 loss 0.16890 val_mse 0.48162 best 0.44428@12 (0.5s)
+epoch 019 loss 0.15556 val_mse 0.53440 best 0.44428@12 (0.5s)
+epoch 020 loss 0.15673 val_mse 0.49963 best 0.44428@12 (0.5s)
+epoch 021 loss 0.13006 val_mse 0.53920 best 0.44428@12 (0.5s)
+epoch 022 loss 0.11976 val_mse 0.48412 best 0.44428@12 (0.5s)
+early stop
+  [identity                                  ] CE 0.3874  acc 88.95  F1 90.43
+  [random_dropout:0.7                        ] CE 0.4740  acc 86.33  F1 88.00
+  [temporal_stride:3                         ] CE 0.3949  acc 88.58  F1 89.98
+  [variable_dropout:0.5                      ] CE 1.9498  acc 53.75  F1 56.27
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.4382  acc 65.73  F1 68.62
+best {'val_mse': 0.4442789554595947, 'epoch': 12} -> results/raw_cls/bench_PAM_mtand_vanilla_s1/results.json
+summary {
+  "clean_mse": 0.38736990094184875,
+  "mean_shift_mse": 1.0641858950257301,
+  "mean_degradation": 1.7472085271423392,
+  "worst_mse": 1.9497582912445068,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.0641858950257301,
+  "mean_unseen_degradation": 1.7472085271423392
+}

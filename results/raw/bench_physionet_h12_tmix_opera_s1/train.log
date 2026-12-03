@@ -1,0 +1,45 @@
+run bench_physionet_h12_tmix_opera_s1 | device cuda:0 | params 149953 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 12, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw/bench_physionet_h12_tmix_vanilla_s1/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.05541 val_mse 0.02723 best 0.02723@0 (61.0s)
+epoch 001 loss 0.03490 val_mse 0.02390 best 0.02390@1 (60.8s)
+epoch 002 loss 0.03347 val_mse 0.02385 best 0.02385@2 (61.1s)
+epoch 003 loss 0.03272 val_mse 0.02403 best 0.02385@2 (59.7s)
+epoch 004 loss 0.03271 val_mse 0.02336 best 0.02336@4 (58.6s)
+epoch 005 loss 0.03248 val_mse 0.02287 best 0.02287@5 (60.8s)
+epoch 006 loss 0.03173 val_mse 0.02176 best 0.02176@6 (61.3s)
+epoch 007 loss 0.03046 val_mse 0.02110 best 0.02110@7 (59.7s)
+epoch 008 loss 0.03072 val_mse 0.02189 best 0.02110@7 (61.3s)
+epoch 009 loss 0.03067 val_mse 0.02122 best 0.02110@7 (61.7s)
+epoch 010 loss 0.03027 val_mse 0.02101 best 0.02101@10 (61.1s)
+epoch 011 loss 0.03074 val_mse 0.02299 best 0.02101@10 (60.7s)
+epoch 012 loss 0.03032 val_mse 0.02094 best 0.02094@12 (61.0s)
+epoch 013 loss 0.03047 val_mse 0.02059 best 0.02059@13 (57.8s)
+epoch 014 loss 0.02970 val_mse 0.02151 best 0.02059@13 (50.5s)
+epoch 015 loss 0.02941 val_mse 0.02150 best 0.02059@13 (44.1s)
+epoch 016 loss 0.03067 val_mse 0.02055 best 0.02055@16 (57.7s)
+epoch 017 loss 0.03033 val_mse 0.02102 best 0.02055@16 (60.9s)
+epoch 018 loss 0.02881 val_mse 0.02097 best 0.02055@16 (58.5s)
+epoch 019 loss 0.03024 val_mse 0.02083 best 0.02055@16 (60.1s)
+epoch 020 loss 0.02992 val_mse 0.02082 best 0.02055@16 (59.5s)
+epoch 021 loss 0.02965 val_mse 0.02075 best 0.02055@16 (59.2s)
+epoch 022 loss 0.03000 val_mse 0.02063 best 0.02055@16 (59.7s)
+epoch 023 loss 0.03010 val_mse 0.02175 best 0.02055@16 (59.4s)
+epoch 024 loss 0.02967 val_mse 0.02096 best 0.02055@16 (59.2s)
+epoch 025 loss 0.02988 val_mse 0.02115 best 0.02055@16 (59.0s)
+epoch 026 loss 0.03043 val_mse 0.02068 best 0.02055@16 (55.5s)
+early stop
+  [identity                                  ] MSE 0.01876  MAE 0.08299
+  [random_dropout:0.7                        ] MSE 0.04166  MAE 0.12361
+  [temporal_stride:3                         ] MSE 0.01994  MAE 0.08639
+  [variable_dropout:0.5                      ] MSE 0.06090  MAE 0.15514
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.03719  MAE 0.11754
+best {'val_mse': 0.020545003935694695, 'epoch': 16} -> results/raw/bench_physionet_h12_tmix_opera_s1/results.json
+summary {
+  "clean_mse": 0.018758052960038185,
+  "mean_shift_mse": 0.039923792239278555,
+  "mean_degradation": 1.1283548097625844,
+  "worst_mse": 0.060897596180438995,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.039923792239278555,
+  "mean_unseen_degradation": 1.1283548097625844
+}

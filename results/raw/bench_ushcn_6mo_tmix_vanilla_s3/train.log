@@ -1,0 +1,45 @@
+run bench_ushcn_6mo_tmix_vanilla_s3 | device cuda:0 | params 6349377 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 128, "history": 24, "n_records": 100000000, "name": "ushcn", "patch_size": 1.5, "pred_window": 6, "stride": 1.5}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 3, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.83433 val_mse 1.21092 best 1.21092@0 (4.7s)
+epoch 001 loss 0.83174 val_mse 1.21030 best 1.21030@1 (4.3s)
+epoch 002 loss 0.83180 val_mse 1.20975 best 1.20975@2 (4.3s)
+epoch 003 loss 0.83138 val_mse 1.21064 best 1.20975@2 (4.0s)
+epoch 004 loss 0.83152 val_mse 1.21016 best 1.20975@2 (4.2s)
+epoch 005 loss 0.82785 val_mse 1.20851 best 1.20851@5 (4.3s)
+epoch 006 loss 0.80761 val_mse 1.15476 best 1.15476@6 (4.0s)
+epoch 007 loss 0.76904 val_mse 1.11296 best 1.11296@7 (4.3s)
+epoch 008 loss 0.74400 val_mse 1.10210 best 1.10210@8 (3.9s)
+epoch 009 loss 0.73677 val_mse 1.08470 best 1.08470@9 (4.3s)
+epoch 010 loss 0.73149 val_mse 1.08426 best 1.08426@10 (4.4s)
+epoch 011 loss 0.73367 val_mse 1.06566 best 1.06566@11 (4.5s)
+epoch 012 loss 0.72597 val_mse 1.05866 best 1.05866@12 (4.0s)
+epoch 013 loss 0.72425 val_mse 1.04430 best 1.04430@13 (4.2s)
+epoch 014 loss 0.72569 val_mse 1.03928 best 1.03928@14 (4.3s)
+epoch 015 loss 0.72152 val_mse 1.02875 best 1.02875@15 (4.1s)
+epoch 016 loss 0.71896 val_mse 1.02719 best 1.02719@16 (4.0s)
+epoch 017 loss 0.72068 val_mse 1.04362 best 1.02719@16 (4.0s)
+epoch 018 loss 0.71864 val_mse 1.08022 best 1.02719@16 (3.9s)
+epoch 019 loss 0.71683 val_mse 1.03254 best 1.02719@16 (4.3s)
+epoch 020 loss 0.71582 val_mse 1.03510 best 1.02719@16 (4.3s)
+epoch 021 loss 0.71815 val_mse 1.05289 best 1.02719@16 (3.9s)
+epoch 022 loss 0.72468 val_mse 1.04813 best 1.02719@16 (4.1s)
+epoch 023 loss 0.72236 val_mse 1.04689 best 1.02719@16 (4.0s)
+epoch 024 loss 0.72180 val_mse 1.05540 best 1.02719@16 (4.1s)
+epoch 025 loss 0.71939 val_mse 1.04641 best 1.02719@16 (4.0s)
+epoch 026 loss 0.71516 val_mse 1.05098 best 1.02719@16 (4.2s)
+early stop
+  [identity                                  ] MSE 0.73647  MAE 0.45793
+  [random_dropout:0.7                        ] MSE 0.75396  MAE 0.48283
+  [temporal_stride:3                         ] MSE 0.73124  MAE 0.46422
+  [variable_dropout:0.5                      ] MSE 0.77583  MAE 0.48509
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.75375  MAE 0.47854
+best {'val_mse': 1.0271921157836914, 'epoch': 16} -> results/raw/bench_ushcn_6mo_tmix_vanilla_s3/results.json
+summary {
+  "clean_mse": 0.7364654541015625,
+  "mean_shift_mse": 0.7536956965923309,
+  "mean_degradation": 0.023395859771573605,
+  "worst_mse": 0.7758280634880066,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.7536956965923309,
+  "mean_unseen_degradation": 0.023395859771573605
+}

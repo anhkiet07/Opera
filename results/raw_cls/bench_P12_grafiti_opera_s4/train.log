@@ -1,0 +1,34 @@
+run bench_P12_grafiti_opera_s4 | device cuda:0 | params 184323 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P12_grafiti_vanilla_s4/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "grafiti", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 4, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.75638 val_mse 0.43321 best 0.43321@0 (85.8s)
+epoch 001 loss 0.58193 val_mse 0.45691 best 0.43321@0 (85.1s)
+epoch 002 loss 0.56686 val_mse 0.42692 best 0.42692@2 (85.1s)
+epoch 003 loss 0.56379 val_mse 0.40893 best 0.40893@3 (85.0s)
+epoch 004 loss 0.55763 val_mse 0.47425 best 0.40893@3 (85.1s)
+epoch 005 loss 0.54961 val_mse 0.35816 best 0.35816@5 (85.1s)
+epoch 006 loss 0.54282 val_mse 0.37447 best 0.35816@5 (85.1s)
+epoch 007 loss 0.54138 val_mse 0.41912 best 0.35816@5 (85.1s)
+epoch 008 loss 0.53768 val_mse 0.39692 best 0.35816@5 (85.1s)
+epoch 009 loss 0.54005 val_mse 0.39719 best 0.35816@5 (85.1s)
+epoch 010 loss 0.53364 val_mse 0.36050 best 0.35816@5 (85.1s)
+epoch 011 loss 0.52649 val_mse 0.38650 best 0.35816@5 (85.1s)
+epoch 012 loss 0.53339 val_mse 0.40275 best 0.35816@5 (85.2s)
+epoch 013 loss 0.53631 val_mse 0.42320 best 0.35816@5 (85.1s)
+epoch 014 loss 0.53154 val_mse 0.39910 best 0.35816@5 (85.2s)
+epoch 015 loss 0.53086 val_mse 0.37849 best 0.35816@5 (85.1s)
+early stop
+  [identity                                  ] CE 0.3364  acc 84.32  AUROC 86.11 AUPRC 48.37
+  [random_dropout:0.7                        ] CE 0.3143  acc 85.82  AUROC 82.85 AUPRC 43.88
+  [temporal_stride:3                         ] CE 0.3371  acc 84.07  AUROC 86.06 AUPRC 49.39
+  [variable_dropout:0.5                      ] CE 0.3258  acc 85.82  AUROC 82.49 AUPRC 41.63
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.3311  acc 84.90  AUROC 83.90 AUPRC 45.69
+best {'val_mse': 0.3581618368625641, 'epoch': 5} -> results/raw_cls/bench_P12_grafiti_opera_s4/results.json
+summary {
+  "clean_mse": 0.3364415168762207,
+  "mean_shift_mse": 0.3270958513021469,
+  "mean_degradation": -0.027777979545586612,
+  "worst_mse": 0.33707597851753235,
+  "worst_condition": "temporal_stride:3",
+  "mean_unseen_mse": 0.3270958513021469,
+  "mean_unseen_degradation": -0.027777979545586612
+}

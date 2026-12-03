@@ -1,6 +1,6 @@
 """Established irregular-time-series architectures exposed as OPERA backbones (CLAUDE.md section 18).
 
-Three methods from the irregular-multivariate-time-series literature, re-implemented against
+Six methods from the irregular-multivariate-time-series literature, re-implemented against
 `BaseIrregularEncoder` so the OPERA machinery (augmentation, privileged distillation) wraps them
 unchanged. None of them sees the observation-process code: they receive a history observation and
 return a prediction, exactly like the QuITE backbones.
@@ -10,6 +10,9 @@ return a prediction, exactly like the QuITE backbones.
 | `grud`        | GRU-D      | recurrent + decay       | Che et al., Sci. Rep. 2018                       |
 | `mtand`       | mTAND      | attention to a reference grid | Shukla & Marlin, ICLR 2021 (reml-lab/mTAN, MIT) |
 | `warpformer`  | Warpformer | learned temporal warping + attention | Zhang et al., KDD 2023 (imJiawen/Warpformer, MIT) |
+| `tpatchgnn`   | t-PatchGNN | time patches + transformer + adaptive graph | Zhang et al., ICML 2024 |
+| `grafiti`     | GraFITi    | bipartite variable-time graph, edge regression | Yalavarthy et al., AAAI 2024 |
+| `cru`         | CRU        | latent linear SDE + Kalman filter | Schirmer et al., ICML 2022 |
 
 These are re-implementations following the published descriptions and the authors' reference code, adapted
 to this repo's batch format. They are *not* the authors' code verbatim, and hyper-parameters follow this
@@ -287,4 +290,280 @@ class WarpformerEncoder(_IrregularBackbone):
         return (pred, z) if return_repr else pred
 
 
-BACKBONES = {"grud": GRUDEncoder, "mtand": MTANDEncoder, "warpformer": WarpformerEncoder}
+# ------------------------------------------------------------------------------- shared by the three below
+# t-PatchGNN, GraFITi and CRU forecast by querying a time. The datasets already place history and query times
+# on one axis in [0, 1] (history first, horizon after), so these three read raw times and never rescale
+# them per batch: a query at 0.9 must stay after a last observation at 0.7.
+
+def _masked_softmax(scores, mask, dim):
+    """Softmax over `dim` restricted to mask == 1; a slice with no valid entry returns all zeros."""
+    scores = scores.masked_fill(mask == 0, -1e9)
+    return torch.softmax(scores, dim=dim) * mask
+
+
+class _QueryDecoder(nn.Module):
+    """Per-variable forecasting head: value of variable n at query time q = MLP([h_n, time_emb(q)])."""
+
+    def __init__(self, h, embed_time=32):
+        super().__init__()
+        self.temb = _TimeEmbedding(embed_time)
+        self.net = nn.Sequential(nn.Linear(h + embed_time, h), nn.ReLU(), nn.Linear(h, 1))
+
+    def forward(self, hv, tq):                          # hv (B,N,h), tq (B,Lp) -> (B,Lp,N)
+        B, N, h = hv.shape
+        e = self.temb(tq)                               # (B,Lp,E)
+        z = torch.cat([hv.unsqueeze(1).expand(-1, tq.shape[1], -1, -1),
+                       e.unsqueeze(2).expand(-1, -1, N, -1)], dim=-1)
+        return self.net(z).squeeze(-1)
+
+
+# ------------------------------------------------------------------------------------------- t-PatchGNN
+class TPatchGNNEncoder(_IrregularBackbone):
+    """t-PatchGNN (Zhang et al., ICML 2024): split each variable's series into time patches, encode every
+    (variable, patch) with a time-aware convolution over its own irregular points, then alternate a
+    Transformer across a variable's patches with a graph network across variables whose adjacency is learned
+    and varies with time. A variable's patches are pooled into one state that a query decoder reads.
+
+        TTCN       filter_d = softmax over the patch's observed points of MLP_d([x, time_emb(t)]);
+                   patch_d  = sum_points filter_d * [x, time_emb(t)]
+        graph      A_m = softmax(relu((E1 + H_m W1)(E2 + H_m W2)^T)), 2-hop propagation, per patch m
+
+    The patches are this repo's own patch axis (data.patch_size / stride), which is the windowing the
+    reference code uses. Deviation from the reference: a variable's patches are pooled by a mean instead of
+    flattened, so the module does not hard-code the patch count.
+    """
+
+    def __init__(self, args, embed_time=7, node_dim=10):
+        super().__init__(args)
+        n, h = args.ndim, args.hid_dim
+        d_in = 1 + embed_time
+        self.h, self.d_in = h, d_in
+        self.temb = _TimeEmbedding(embed_time)
+        self.filter_gen = nn.Sequential(nn.Linear(d_in, h), nn.ReLU(), nn.Linear(h, h * d_in))
+        self.patch_proj = nn.Linear(h + 1, h)          # + "patch has any observation" indicator
+        self.n_layer = max(1, args.nlayer)
+        self.tr = nn.ModuleList(
+            nn.TransformerEncoderLayer(h, args.nhead, 2 * h, args.dropout, batch_first=True, norm_first=True)
+            for _ in range(self.n_layer))
+        self.e1 = nn.Parameter(torch.randn(n, node_dim) * 0.1)
+        self.e2 = nn.Parameter(torch.randn(n, node_dim) * 0.1)
+        self.adj_w1 = nn.ModuleList(nn.Linear(h, node_dim) for _ in range(self.n_layer))
+        self.adj_w2 = nn.ModuleList(nn.Linear(h, node_dim) for _ in range(self.n_layer))
+        self.gconv = nn.ModuleList(nn.Linear(3 * h, h) for _ in range(self.n_layer))
+        self.gnorm = nn.ModuleList(nn.LayerNorm(h) for _ in range(self.n_layer))
+        if self.task == "classification":
+            self.head = _Head(h, args)
+        else:
+            self.decoder = _QueryDecoder(h)
+
+    @staticmethod
+    def _patches(batch):
+        x, tp, m = batch["observed_data"].float(), batch["observed_tp"].float(), batch["observed_mask"].float()
+        if x.dim() == 3:                                # flat input: one patch
+            x, m = x.unsqueeze(1), m.unsqueeze(1)
+            tp = tp.unsqueeze(1) if tp.dim() == 3 else tp.unsqueeze(1).unsqueeze(-1).expand_as(x)
+        if tp.dim() == 3:
+            tp = tp.unsqueeze(-1).expand_as(x)
+        return x, tp, m                                 # (B,M,L,N)
+
+    def _pos(self, M, device):
+        pos = torch.arange(M, device=device).float().unsqueeze(1)
+        div = torch.exp(torch.arange(0, self.h, 2, device=device).float() * (-math.log(10000.0) / self.h))
+        pe = torch.zeros(M, self.h, device=device)
+        pe[:, 0::2], pe[:, 1::2] = torch.sin(pos * div), torch.cos(pos * div)
+        return pe
+
+    def forward(self, batch, return_repr=False, obs_descriptor=None):
+        x, tp, m = self._patches(batch)
+        B, M, L, N = x.shape
+        z = torch.cat([x.unsqueeze(-1), self.temb(tp)], dim=-1) * m.unsqueeze(-1)    # (B,M,L,N,d_in)
+        z = z.permute(0, 3, 1, 2, 4)                                                  # (B,N,M,L,d_in)
+        mk = m.permute(0, 3, 1, 2)                                                    # (B,N,M,L)
+        filt = self.filter_gen(z).view(B, N, M, L, self.h, self.d_in)
+        filt = _masked_softmax(filt, mk[..., None, None], dim=3)
+        hp = (filt * z.unsqueeze(-2)).sum(dim=(3, 5))                                 # (B,N,M,h)
+        has = (mk.sum(-1) > 0).float().unsqueeze(-1)                                  # (B,N,M,1)
+        hp = self.patch_proj(torch.cat([hp * has, has], dim=-1)) + self._pos(M, x.device)
+
+        for i in range(self.n_layer):
+            hp = self.tr[i](hp.reshape(B * N, M, self.h)).view(B, N, M, self.h)
+            hm = hp.transpose(1, 2)                                                   # (B,M,N,h)
+            a = torch.einsum("bmnd,bmkd->bmnk", self.e1 + self.adj_w1[i](hm), self.e2 + self.adj_w2[i](hm))
+            a = torch.softmax(F.relu(a), dim=-1)
+            a1 = a @ hm
+            hm = self.gnorm[i](hm + F.relu(self.gconv[i](torch.cat([hm, a1, a @ a1], dim=-1))))
+            hp = hm.transpose(1, 2)
+
+        # every patch, empty ones included: a variable with no observation at all is represented only by what
+        # the graph layers carried into its patches from the other variables, so masking empty patches out
+        # would zero it and make it impossible to forecast from its neighbours
+        hv = hp.mean(dim=2)                                                           # (B,N,h)
+        zr = hv.mean(dim=1)
+        if self.task == "classification":
+            pred = self.head(zr, batch)
+        else:
+            pred = self.decoder(hv, batch["tp_to_predict"].float())
+        return (pred, zr) if return_repr else pred
+
+
+# ---------------------------------------------------------------------------------------------- GraFITi
+class GraFITiEncoder(_IrregularBackbone):
+    """GraFITi (Yalavarthy et al., AAAI 2024): forecasting as edge regression on a bipartite graph between
+    variable nodes and time nodes. Every observed value is an edge (time k, variable n) carrying the value;
+    every value to forecast is an edge carrying a "target" flag and no value. Each layer lets a variable
+    node attend over its edges, a time node attend over its edges, and refreshes every edge from its two
+    endpoints. The forecast is read off the target edges.
+
+    The graph is held densely as (B, time nodes, variables, h) with an edge mask. Target edges are placed at
+    every (query time, variable) pair rather than only where the target mask is 1, so the input does not
+    reveal which future values exist; the loss masks the rest, as for every other backbone here.
+    """
+
+    def __init__(self, args, embed_time=32):
+        super().__init__(args)
+        n, h = args.ndim, args.hid_dim
+        self.h, self.nh = h, args.nhead
+        self.var_emb = nn.Parameter(torch.randn(n, h) * 0.1)
+        self.temb = _TimeEmbedding(embed_time)
+        self.time_proj = nn.Linear(embed_time, h)
+        self.edge_in = nn.Linear(2, h)                  # [value, is_target]
+        L = max(1, args.nlayer)
+        self.var_q = nn.ModuleList(nn.Linear(h, h) for _ in range(L))
+        self.var_kv = nn.ModuleList(nn.Linear(2 * h, 2 * h) for _ in range(L))
+        self.time_q = nn.ModuleList(nn.Linear(h, h) for _ in range(L))
+        self.time_kv = nn.ModuleList(nn.Linear(2 * h, 2 * h) for _ in range(L))
+        self.edge_mlp = nn.ModuleList(nn.Sequential(nn.Linear(3 * h, h), nn.ReLU(), nn.Linear(h, h))
+                                      for _ in range(L))
+        self.norms = nn.ModuleList(nn.ModuleList(nn.LayerNorm(h) for _ in range(3)) for _ in range(L))
+        self.out = nn.Linear(h, 1)
+        if self.task == "classification":
+            self.head = _Head(h, args)
+
+    def _attend(self, q, kv, mask):
+        """q (B,P,h) attends over kv (B,P,S,2h) under mask (B,P,S): multi-head, one query per node."""
+        B, P, S, _ = kv.shape
+        dk = self.h // self.nh
+        k, v = kv.split(self.h, dim=-1)
+        q = q.view(B, P, self.nh, dk)
+        k, v = k.view(B, P, S, self.nh, dk), v.view(B, P, S, self.nh, dk)
+        s = torch.einsum("bphd,bpshd->bphs", q, k) / math.sqrt(dk)
+        a = _masked_softmax(s, mask.unsqueeze(2), dim=-1)
+        return torch.einsum("bphs,bpshd->bphd", a, v).reshape(B, P, self.h)
+
+    def forward(self, batch, return_repr=False, obs_descriptor=None):
+        x, m, t, _ = _flatten(batch)
+        B, T, N = x.shape
+        if self.task == "classification":
+            tq = t.new_zeros(B, 0)
+        else:
+            tq = batch["tp_to_predict"].float()
+        Q = tq.shape[1]
+        times = torch.cat([t, tq], dim=1)                                             # (B,K)
+        val = torch.cat([x * m, x.new_zeros(B, Q, N)], dim=1)
+        is_tgt = torch.cat([x.new_zeros(B, T, N), x.new_ones(B, Q, N)], dim=1)
+        emask = torch.cat([m, x.new_ones(B, Q, N)], dim=1)                            # (B,K,N)
+
+        e = self.edge_in(torch.stack([val, is_tgt], dim=-1)) * emask.unsqueeze(-1)    # (B,K,N,h)
+        vn = self.var_emb.expand(B, -1, -1)                                           # (B,N,h)
+        tn = self.time_proj(self.temb(times))                                         # (B,K,h)
+        for i, (n1, n2, n3) in enumerate(self.norms):
+            kv_v = self.var_kv[i](torch.cat([e, tn.unsqueeze(2).expand(-1, -1, N, -1)], dim=-1))
+            vn = n1(vn + self._attend(self.var_q[i](vn), kv_v.transpose(1, 2), emask.transpose(1, 2)))
+            kv_t = self.time_kv[i](torch.cat([e, vn.unsqueeze(1).expand(-1, times.shape[1], -1, -1)], dim=-1))
+            tn = n2(tn + self._attend(self.time_q[i](tn), kv_t, emask))
+            upd = self.edge_mlp[i](torch.cat([e, vn.unsqueeze(1).expand_as(e), tn.unsqueeze(2).expand_as(e)], -1))
+            e = n3(e + upd) * emask.unsqueeze(-1)
+
+        zr = vn.mean(dim=1)
+        if self.task == "classification":
+            pred = self.head(zr, batch)
+        else:
+            pred = self.out(e[:, T:]).squeeze(-1)                                     # (B,Q,N)
+        return (pred, zr) if return_repr else pred
+
+
+# -------------------------------------------------------------------------------------------------- CRU
+class CRUEncoder(_IrregularBackbone):
+    """CRU, Continuous Recurrent Units (Schirmer et al., ICML 2022): a Kalman filter in a learned latent
+    space whose state follows a linear SDE between observations.
+
+        latent state   mean mu (2*lod), covariance in CRU's factorised form: diagonal upper, lower and side
+                       blocks (sigma_u, sigma_l, sigma_s); only the upper half is observed (H = [I 0])
+        transition     A = sum_k alpha_k(mu) A_k  (locally linear, K basis matrices)
+        predict        mu <- exp(A dt) mu ;  Sigma <- Phi Sigma Phi^T + Q dt, then re-factorised
+        update         encoder maps each step's (values, mask) to a latent observation w with variance r,
+                       then the closed-form Kalman update of the factorised covariance
+
+    Forecasting runs the predict step from the last filtered state to each query time in order and decodes
+    the latent mean. dt is on the datasets' shared [0, 1] axis, unscaled: stretching it (e.g. by the sequence
+    length) makes a decaying state vanish before a long horizon is reached, and the decoder sees zeros.
+    """
+
+    def __init__(self, args, n_basis=15):
+        super().__init__(args)
+        n, h = args.ndim, args.hid_dim
+        self.lod = h // 2
+        d = 2 * self.lod
+        self.enc = nn.Sequential(nn.Linear(2 * n, h), nn.ReLU(), nn.Linear(h, 2 * self.lod))
+        # start every basis matrix near -I so the latent state decays between observations; a random init
+        # has eigenvalues with positive real part and exp(A dt) overflows over a long forecast horizon
+        self.basis = nn.Parameter(torch.randn(n_basis, d, d) * 0.05 / math.sqrt(d) - torch.eye(d))
+        self.coef = nn.Linear(d, n_basis)
+        self.log_q = nn.Parameter(torch.full((d,), -2.0))
+        self.dec = nn.Sequential(nn.Linear(d, h), nn.ReLU(), nn.Linear(h, n))
+        if self.task == "classification":
+            self.head = _Head(d, args)
+
+    def _predict(self, mu, su, sl, ss, dt):
+        lod = self.lod
+        A = torch.einsum("bk,kij->bij", torch.softmax(self.coef(mu), -1), self.basis)
+        phi = torch.matrix_exp(A * dt.view(-1, 1, 1))
+        mu = torch.einsum("bij,bj->bi", phi, mu)
+        cov = torch.cat([torch.cat([torch.diag_embed(su), torch.diag_embed(ss)], -1),
+                         torch.cat([torch.diag_embed(ss), torch.diag_embed(sl)], -1)], -2)
+        cov = phi @ cov @ phi.transpose(1, 2) + torch.diag_embed(F.softplus(self.log_q)) * dt.view(-1, 1, 1)
+        dg = torch.diagonal(cov, dim1=1, dim2=2)
+        side = torch.diagonal(cov[:, :lod, lod:], dim1=1, dim2=2)
+        return mu, dg[:, :lod], dg[:, lod:], side
+
+    def _update(self, mu, su, sl, ss, w, r):
+        lod = self.lod
+        denom = su + r
+        ku, kl = su / denom, ss / denom
+        resid = w - mu[:, :lod]
+        mu = torch.cat([mu[:, :lod] + ku * resid, mu[:, lod:] + kl * resid], -1)
+        return mu, (1 - ku) * su, (sl - kl * ss).clamp(min=1e-6), (1 - ku) * ss
+
+    def forward(self, batch, return_repr=False, obs_descriptor=None):
+        x, m, t, obs = _flatten(batch)
+        B, T, N = x.shape
+        wr = self.enc(torch.cat([x * m, m], dim=-1))
+        w_all, r_all = wr[..., :self.lod], F.softplus(wr[..., self.lod:]) + 1e-4
+        mu = x.new_zeros(B, 2 * self.lod)
+        su, sl, ss = x.new_ones(B, self.lod), x.new_ones(B, self.lod), x.new_zeros(B, self.lod)
+        t_last = t.new_zeros(B)
+        for i in range(T):
+            step = obs[:, i]
+            dt = (t[:, i] - t_last).clamp(min=0.0) * step
+            p = self._predict(mu, su, sl, ss, dt)
+            u = self._update(*p, w_all[:, i], r_all[:, i])
+            keep = step.unsqueeze(-1)
+            mu, su, sl, ss = (keep * a + (1 - keep) * b for a, b in zip(u, (mu, su, sl, ss)))
+            t_last = torch.where(step > 0, t[:, i], t_last)
+
+        if self.task == "classification":
+            pred = self.head(mu, batch)
+        else:
+            tq = batch["tp_to_predict"].float()
+            outs, cur, tc = [], (mu, su, sl, ss), t_last
+            for j in range(tq.shape[1]):
+                dt = (tq[:, j] - tc).clamp(min=0.0)
+                cur = self._predict(*cur, dt)
+                tc = torch.maximum(tc, tq[:, j])
+                outs.append(self.dec(cur[0]))
+            pred = torch.stack(outs, dim=1)                                           # (B,Lp,N)
+        return (pred, mu) if return_repr else pred
+
+
+BACKBONES = {"grud": GRUDEncoder, "mtand": MTANDEncoder, "warpformer": WarpformerEncoder,
+             "tpatchgnn": TPatchGNNEncoder, "grafiti": GraFITiEncoder, "cru": CRUEncoder}

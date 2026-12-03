@@ -1,0 +1,599 @@
+stage A: 15 cells
+
+[1/15] bench_PAM_mtand_vanilla_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/PAM_baseline.yaml --seed 0 --name bench_PAM_mtand_vanilla_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=mtand --no_wandb
+/home/vmo/Opera/utils.py:137: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  X_list.append(torch.tensor(cur_x[cur_ind]))
+/home/vmo/Opera/utils.py:138: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  Mask_list.append(torch.tensor(cur_mask[cur_ind]))
+/home/vmo/Opera/utils.py:139: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  T_list.append(torch.tensor(cur_t[cur_ind]))
+run bench_PAM_mtand_vanilla_s0 | device cuda:0 | params 73800 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.04158 val_mse 0.68932 best 0.68932@0 (0.9s)
+epoch 001 loss 0.60830 val_mse 0.60163 best 0.60163@1 (0.5s)
+epoch 002 loss 0.53063 val_mse 0.56212 best 0.56212@2 (0.5s)
+epoch 003 loss 0.49022 val_mse 0.49546 best 0.49546@3 (0.5s)
+epoch 004 loss 0.45492 val_mse 0.53119 best 0.49546@3 (0.5s)
+epoch 005 loss 0.42021 val_mse 0.52975 best 0.49546@3 (0.5s)
+epoch 006 loss 0.39850 val_mse 0.48126 best 0.48126@6 (0.5s)
+epoch 007 loss 0.37641 val_mse 0.46772 best 0.46772@7 (0.5s)
+epoch 008 loss 0.34292 val_mse 0.49362 best 0.46772@7 (0.5s)
+epoch 009 loss 0.34571 val_mse 0.47195 best 0.46772@7 (0.5s)
+epoch 010 loss 0.29670 val_mse 0.45644 best 0.45644@10 (0.5s)
+epoch 011 loss 0.27589 val_mse 0.52081 best 0.45644@10 (0.5s)
+epoch 012 loss 0.26153 val_mse 0.51664 best 0.45644@10 (0.5s)
+epoch 013 loss 0.25401 val_mse 0.45554 best 0.45554@13 (0.5s)
+epoch 014 loss 0.22485 val_mse 0.41747 best 0.41747@14 (0.5s)
+epoch 015 loss 0.21353 val_mse 0.42258 best 0.41747@14 (0.5s)
+epoch 016 loss 0.19525 val_mse 0.48217 best 0.41747@14 (0.5s)
+epoch 017 loss 0.19085 val_mse 0.46461 best 0.41747@14 (0.5s)
+epoch 018 loss 0.17071 val_mse 0.44755 best 0.41747@14 (0.5s)
+epoch 019 loss 0.16301 val_mse 0.46251 best 0.41747@14 (0.5s)
+epoch 020 loss 0.15854 val_mse 0.46075 best 0.41747@14 (0.5s)
+epoch 021 loss 0.12834 val_mse 0.50920 best 0.41747@14 (0.5s)
+epoch 022 loss 0.12637 val_mse 0.52421 best 0.41747@14 (0.5s)
+epoch 023 loss 0.11328 val_mse 0.48712 best 0.41747@14 (0.5s)
+epoch 024 loss 0.12591 val_mse 0.52426 best 0.41747@14 (0.5s)
+early stop
+  [identity                                  ] CE 0.3475  acc 90.64  F1 91.85
+  [random_dropout:0.7                        ] CE 0.3928  acc 89.51  F1 90.59
+  [temporal_stride:3                         ] CE 0.3629  acc 90.45  F1 91.42
+  [variable_dropout:0.5                      ] CE 1.9223  acc 56.74  F1 59.36
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.3053  acc 70.22  F1 72.35
+best {'val_mse': 0.4174691140651703, 'epoch': 14} -> results/raw_cls/bench_PAM_mtand_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.34751591086387634,
+  "mean_shift_mse": 0.995814323425293,
+  "mean_degradation": 1.8655215266254621,
+  "worst_mse": 1.92229425907135,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.995814323425293,
+  "mean_unseen_degradation": 1.8655215266254621
+}
+[1/15] ok bench_PAM_mtand_vanilla_s0 (0.4 min)
+
+[2/15] bench_P19_mtand_vanilla_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P19_baseline.yaml --seed 0 --name bench_P19_mtand_vanilla_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=mtand --no_wandb
+run bench_P19_mtand_vanilla_s0 | device cuda:0 | params 82498 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "P19", "patch_size": 3.75, "split_idx": 1, "stride": 3.75}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.58463 val_mse 0.45855 best 0.45855@0 (1.9s)
+epoch 001 loss 0.52517 val_mse 0.55621 best 0.45855@0 (1.6s)
+epoch 002 loss 0.49973 val_mse 0.52383 best 0.45855@0 (1.6s)
+epoch 003 loss 0.47400 val_mse 0.43345 best 0.43345@3 (1.6s)
+epoch 004 loss 0.44721 val_mse 0.47565 best 0.43345@3 (1.6s)
+epoch 005 loss 0.43231 val_mse 0.43201 best 0.43201@5 (1.6s)
+epoch 006 loss 0.40662 val_mse 0.41891 best 0.41891@6 (1.6s)
+epoch 007 loss 0.38281 val_mse 0.39244 best 0.39244@7 (1.6s)
+epoch 008 loss 0.35301 val_mse 0.38894 best 0.38894@8 (1.6s)
+epoch 009 loss 0.32754 val_mse 0.36520 best 0.36520@9 (1.6s)
+epoch 010 loss 0.30969 val_mse 0.34450 best 0.34450@10 (1.6s)
+epoch 011 loss 0.27432 val_mse 0.35204 best 0.34450@10 (1.6s)
+epoch 012 loss 0.25176 val_mse 0.31188 best 0.31188@12 (1.6s)
+epoch 013 loss 0.23289 val_mse 0.43333 best 0.31188@12 (1.6s)
+epoch 014 loss 0.21144 val_mse 0.37160 best 0.31188@12 (1.6s)
+epoch 015 loss 0.19335 val_mse 0.37485 best 0.31188@12 (1.6s)
+epoch 016 loss 0.16893 val_mse 0.39917 best 0.31188@12 (1.6s)
+epoch 017 loss 0.16540 val_mse 0.32421 best 0.31188@12 (1.6s)
+epoch 018 loss 0.15918 val_mse 0.32741 best 0.31188@12 (1.6s)
+epoch 019 loss 0.12574 val_mse 0.31485 best 0.31188@12 (1.6s)
+epoch 020 loss 0.12760 val_mse 0.31330 best 0.31188@12 (1.6s)
+epoch 021 loss 0.12325 val_mse 0.42560 best 0.31188@12 (1.6s)
+epoch 022 loss 0.11778 val_mse 0.37975 best 0.31188@12 (1.6s)
+early stop
+  [identity                                  ] CE 0.3380  acc 86.27  AUROC 81.55 AUPRC 30.88
+  [random_dropout:0.7                        ] CE 0.8150  acc 69.03  AUROC 75.08 AUPRC 23.94
+  [temporal_stride:3                         ] CE 0.3483  acc 85.85  AUROC 81.37 AUPRC 28.86
+  [variable_dropout:0.5                      ] CE 1.4688  acc 62.90  AUROC 68.80 AUPRC 10.37
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.6513  acc 77.94  AUROC 78.05 AUPRC 19.05
+best {'val_mse': 0.31187552213668823, 'epoch': 12} -> results/raw_cls/bench_P19_mtand_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.33801594376564026,
+  "mean_shift_mse": 0.8208752572536469,
+  "mean_degradation": 1.4285104664257846,
+  "worst_mse": 1.4687880277633667,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.8208752572536469,
+  "mean_unseen_degradation": 1.4285104664257846
+}
+[2/15] ok bench_P19_mtand_vanilla_s0 (1.0 min)
+
+[3/15] bench_P12_mtand_vanilla_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P12_baseline.yaml --seed 0 --name bench_P12_mtand_vanilla_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=mtand --no_wandb
+run bench_P12_mtand_vanilla_s0 | device cuda:0 | params 83714 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.50588 val_mse 0.73448 best 0.73448@0 (11.5s)
+epoch 001 loss 0.47885 val_mse 0.44645 best 0.44645@1 (11.0s)
+epoch 002 loss 0.45439 val_mse 0.50998 best 0.44645@1 (11.1s)
+epoch 003 loss 0.42965 val_mse 0.41730 best 0.41730@3 (11.1s)
+epoch 004 loss 0.42311 val_mse 0.53282 best 0.41730@3 (11.1s)
+epoch 005 loss 0.40085 val_mse 0.43823 best 0.41730@3 (11.0s)
+epoch 006 loss 0.36767 val_mse 0.43501 best 0.41730@3 (11.0s)
+epoch 007 loss 0.35052 val_mse 0.45383 best 0.41730@3 (11.0s)
+epoch 008 loss 0.30769 val_mse 0.45632 best 0.41730@3 (11.0s)
+epoch 009 loss 0.28707 val_mse 0.48067 best 0.41730@3 (11.0s)
+epoch 010 loss 0.25400 val_mse 0.51859 best 0.41730@3 (11.0s)
+epoch 011 loss 0.23040 val_mse 0.58559 best 0.41730@3 (11.0s)
+epoch 012 loss 0.21530 val_mse 0.62401 best 0.41730@3 (11.1s)
+epoch 013 loss 0.18940 val_mse 0.61825 best 0.41730@3 (11.1s)
+epoch 014 loss 0.18590 val_mse 0.61040 best 0.41730@3 (11.1s)
+early stop
+  [identity                                  ] CE 0.3959  acc 79.73  AUROC 87.50 AUPRC 53.55
+  [random_dropout:0.7                        ] CE 0.4132  acc 78.73  AUROC 83.46 AUPRC 46.55
+  [temporal_stride:3                         ] CE 0.4008  acc 81.15  AUROC 87.30 AUPRC 52.30
+  [variable_dropout:0.5                      ] CE 0.4558  acc 76.81  AUROC 81.51 AUPRC 43.65
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.4275  acc 78.73  AUROC 84.21 AUPRC 47.71
+best {'val_mse': 0.41730189323425293, 'epoch': 3} -> results/raw_cls/bench_P12_mtand_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.3959008753299713,
+  "mean_shift_mse": 0.42433325946331024,
+  "mean_degradation": 0.0718169266729744,
+  "worst_mse": 0.4558151364326477,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.42433325946331024,
+  "mean_unseen_degradation": 0.0718169266729744
+}
+[3/15] ok bench_P12_mtand_vanilla_s0 (3.2 min)
+
+[4/15] bench_PAM_warpformer_vanilla_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/PAM_baseline.yaml --seed 0 --name bench_PAM_warpformer_vanilla_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=warpformer --no_wandb
+/home/vmo/Opera/utils.py:137: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  X_list.append(torch.tensor(cur_x[cur_ind]))
+/home/vmo/Opera/utils.py:138: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  Mask_list.append(torch.tensor(cur_mask[cur_ind]))
+/home/vmo/Opera/utils.py:139: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  T_list.append(torch.tensor(cur_t[cur_ind]))
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+run bench_PAM_warpformer_vanilla_s0 | device cuda:0 | params 83464 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.80762 val_mse 1.83966 best 1.83966@0 (0.8s)
+epoch 001 loss 1.64612 val_mse 1.55312 best 1.55312@1 (0.5s)
+epoch 002 loss 1.48476 val_mse 1.41686 best 1.41686@2 (0.5s)
+epoch 003 loss 1.37478 val_mse 1.39633 best 1.39633@3 (0.5s)
+epoch 004 loss 1.26117 val_mse 1.19926 best 1.19926@4 (0.5s)
+epoch 005 loss 1.17615 val_mse 1.18518 best 1.18518@5 (0.5s)
+epoch 006 loss 1.09015 val_mse 1.07146 best 1.07146@6 (0.5s)
+epoch 007 loss 1.08551 val_mse 1.10129 best 1.07146@6 (0.5s)
+epoch 008 loss 1.12422 val_mse 1.22202 best 1.07146@6 (0.5s)
+epoch 009 loss 1.19118 val_mse 1.18737 best 1.07146@6 (0.5s)
+epoch 010 loss 1.16054 val_mse 1.29660 best 1.07146@6 (0.5s)
+epoch 011 loss 1.12191 val_mse 1.12032 best 1.07146@6 (0.5s)
+epoch 012 loss 1.04336 val_mse 1.13759 best 1.07146@6 (0.5s)
+epoch 013 loss 1.00671 val_mse 1.01358 best 1.01358@13 (0.5s)
+epoch 014 loss 0.97284 val_mse 1.01284 best 1.01284@14 (0.5s)
+epoch 015 loss 0.93946 val_mse 1.00436 best 1.00436@15 (0.5s)
+epoch 016 loss 0.91136 val_mse 0.93787 best 0.93787@16 (0.5s)
+epoch 017 loss 0.90058 val_mse 0.94643 best 0.93787@16 (0.5s)
+epoch 018 loss 0.88129 val_mse 0.93211 best 0.93211@18 (0.5s)
+epoch 019 loss 0.86896 val_mse 0.88798 best 0.88798@19 (0.5s)
+epoch 020 loss 0.80750 val_mse 0.91444 best 0.88798@19 (0.5s)
+epoch 021 loss 0.79515 val_mse 0.98439 best 0.88798@19 (0.5s)
+epoch 022 loss 0.77639 val_mse 1.02177 best 0.88798@19 (0.5s)
+epoch 023 loss 0.77329 val_mse 0.89465 best 0.88798@19 (0.5s)
+epoch 024 loss 0.75749 val_mse 0.87736 best 0.87736@24 (0.5s)
+epoch 025 loss 0.74034 val_mse 0.85702 best 0.85702@25 (0.5s)
+epoch 026 loss 0.72939 val_mse 0.90465 best 0.85702@25 (0.5s)
+epoch 027 loss 0.70879 val_mse 0.89915 best 0.85702@25 (0.5s)
+epoch 028 loss 0.70309 val_mse 0.81567 best 0.81567@28 (0.5s)
+epoch 029 loss 0.67359 val_mse 0.82576 best 0.81567@28 (0.5s)
+epoch 030 loss 0.70234 val_mse 0.87860 best 0.81567@28 (0.5s)
+epoch 031 loss 0.66783 val_mse 0.78290 best 0.78290@31 (0.5s)
+epoch 032 loss 0.64459 val_mse 0.81856 best 0.78290@31 (0.5s)
+epoch 033 loss 0.65093 val_mse 0.83200 best 0.78290@31 (0.5s)
+epoch 034 loss 0.63501 val_mse 0.87998 best 0.78290@31 (0.5s)
+epoch 035 loss 0.64682 val_mse 0.82232 best 0.78290@31 (0.5s)
+epoch 036 loss 0.60956 val_mse 0.79017 best 0.78290@31 (0.5s)
+epoch 037 loss 0.61028 val_mse 0.87013 best 0.78290@31 (0.5s)
+epoch 038 loss 0.63239 val_mse 0.88168 best 0.78290@31 (0.5s)
+epoch 039 loss 0.59316 val_mse 0.84193 best 0.78290@31 (0.5s)
+  [identity                                  ] CE 0.7616  acc 75.09  F1 76.95
+  [random_dropout:0.7                        ] CE 1.3196  acc 56.37  F1 58.00
+  [temporal_stride:3                         ] CE 0.9396  acc 69.29  F1 71.09
+  [variable_dropout:0.5                      ] CE 2.0090  acc 49.06  F1 51.28
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.3781  acc 60.11  F1 61.99
+best {'val_mse': 0.7829001545906067, 'epoch': 31} -> results/raw_cls/bench_PAM_warpformer_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.7616463899612427,
+  "mean_shift_mse": 1.4115729629993439,
+  "mean_degradation": 0.8533179984890016,
+  "worst_mse": 2.0089917182922363,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.4115729629993439,
+  "mean_unseen_degradation": 0.8533179984890016
+}
+[4/15] ok bench_PAM_warpformer_vanilla_s0 (0.5 min)
+
+[5/15] bench_P19_warpformer_vanilla_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P19_baseline.yaml --seed 0 --name bench_P19_warpformer_vanilla_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=warpformer --no_wandb
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+run bench_P19_warpformer_vanilla_s0 | device cuda:0 | params 84546 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "P19", "patch_size": 3.75, "split_idx": 1, "stride": 3.75}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.60277 val_mse 0.65979 best 0.65979@0 (1.3s)
+epoch 001 loss 0.53097 val_mse 0.41418 best 0.41418@1 (1.0s)
+epoch 002 loss 0.50485 val_mse 0.65955 best 0.41418@1 (0.9s)
+epoch 003 loss 0.49123 val_mse 0.40927 best 0.40927@3 (0.9s)
+epoch 004 loss 0.49123 val_mse 0.31770 best 0.31770@4 (0.9s)
+epoch 005 loss 0.48316 val_mse 0.64680 best 0.31770@4 (0.9s)
+epoch 006 loss 0.47853 val_mse 0.53599 best 0.31770@4 (0.9s)
+epoch 007 loss 0.47235 val_mse 0.36336 best 0.31770@4 (0.9s)
+epoch 008 loss 0.46976 val_mse 0.31196 best 0.31196@8 (0.9s)
+epoch 009 loss 0.46558 val_mse 0.46240 best 0.31196@8 (0.9s)
+epoch 010 loss 0.46689 val_mse 0.48370 best 0.31196@8 (0.9s)
+epoch 011 loss 0.45859 val_mse 0.35844 best 0.31196@8 (0.9s)
+epoch 012 loss 0.45536 val_mse 0.27502 best 0.27502@12 (0.9s)
+epoch 013 loss 0.45355 val_mse 0.44291 best 0.27502@12 (0.9s)
+epoch 014 loss 0.45603 val_mse 0.43743 best 0.27502@12 (0.9s)
+epoch 015 loss 0.45245 val_mse 0.37076 best 0.27502@12 (0.9s)
+epoch 016 loss 0.45312 val_mse 0.57098 best 0.27502@12 (0.9s)
+epoch 017 loss 0.44066 val_mse 0.47211 best 0.27502@12 (0.9s)
+epoch 018 loss 0.44302 val_mse 0.37109 best 0.27502@12 (0.9s)
+epoch 019 loss 0.45350 val_mse 0.42557 best 0.27502@12 (0.9s)
+epoch 020 loss 0.45022 val_mse 0.42549 best 0.27502@12 (0.9s)
+epoch 021 loss 0.43832 val_mse 0.38861 best 0.27502@12 (0.9s)
+epoch 022 loss 0.43584 val_mse 0.45863 best 0.27502@12 (0.9s)
+early stop
+  [identity                                  ] CE 0.2763  acc 90.62  AUROC 87.76 AUPRC 51.32
+  [random_dropout:0.7                        ] CE 0.3486  acc 86.70  AUROC 76.21 AUPRC 31.76
+  [temporal_stride:3                         ] CE 0.4506  acc 79.18  AUROC 78.42 AUPRC 33.43
+  [variable_dropout:0.5                      ] CE 0.4159  acc 81.68  AUROC 81.44 AUPRC 36.51
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.7032  acc 73.43  AUROC 70.74 AUPRC 13.86
+best {'val_mse': 0.27501824498176575, 'epoch': 12} -> results/raw_cls/bench_P19_warpformer_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.27625519037246704,
+  "mean_shift_mse": 0.47960326075553894,
+  "mean_degradation": 0.7360877821296442,
+  "worst_mse": 0.7032213807106018,
+  "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+  "mean_unseen_mse": 0.47960326075553894,
+  "mean_unseen_degradation": 0.7360877821296442
+}
+[5/15] ok bench_P19_warpformer_vanilla_s0 (0.7 min)
+
+[6/15] bench_P12_warpformer_vanilla_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P12_baseline.yaml --seed 0 --name bench_P12_warpformer_vanilla_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=warpformer --no_wandb
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+run bench_P12_warpformer_vanilla_s0 | device cuda:0 | params 84866 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.63137 val_mse 0.72551 best 0.72551@0 (4.4s)
+epoch 001 loss 0.59603 val_mse 0.59108 best 0.59108@1 (3.9s)
+epoch 002 loss 0.58074 val_mse 0.51060 best 0.51060@2 (3.9s)
+epoch 003 loss 0.57643 val_mse 0.56206 best 0.51060@2 (3.9s)
+epoch 004 loss 0.57638 val_mse 0.66001 best 0.51060@2 (3.8s)
+epoch 005 loss 0.56960 val_mse 0.67693 best 0.51060@2 (4.0s)
+epoch 006 loss 0.56562 val_mse 0.49274 best 0.49274@6 (3.9s)
+epoch 007 loss 0.55698 val_mse 0.57061 best 0.49274@6 (3.9s)
+epoch 008 loss 0.54996 val_mse 0.53618 best 0.49274@6 (3.9s)
+epoch 009 loss 0.55191 val_mse 0.56761 best 0.49274@6 (3.9s)
+epoch 010 loss 0.54601 val_mse 0.45398 best 0.45398@10 (3.9s)
+epoch 011 loss 0.54098 val_mse 0.56208 best 0.45398@10 (3.9s)
+epoch 012 loss 0.54095 val_mse 0.57901 best 0.45398@10 (3.9s)
+epoch 013 loss 0.53629 val_mse 0.46800 best 0.45398@10 (3.9s)
+epoch 014 loss 0.53299 val_mse 0.52316 best 0.45398@10 (4.0s)
+epoch 015 loss 0.52919 val_mse 0.56299 best 0.45398@10 (3.9s)
+epoch 016 loss 0.52609 val_mse 0.63717 best 0.45398@10 (3.8s)
+epoch 017 loss 0.52264 val_mse 0.54260 best 0.45398@10 (3.9s)
+epoch 018 loss 0.52089 val_mse 0.47895 best 0.45398@10 (3.8s)
+epoch 019 loss 0.50261 val_mse 0.69330 best 0.45398@10 (3.8s)
+epoch 020 loss 0.50166 val_mse 0.51978 best 0.45398@10 (3.9s)
+early stop
+  [identity                                  ] CE 0.4575  acc 75.31  AUROC 78.73 AUPRC 33.57
+  [random_dropout:0.7                        ] CE 0.4670  acc 76.56  AUROC 77.10 AUPRC 32.19
+  [temporal_stride:3                         ] CE 0.4903  acc 73.73  AUROC 78.41 AUPRC 34.05
+  [variable_dropout:0.5                      ] CE 0.4806  acc 74.73  AUROC 74.88 AUPRC 29.32
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.5270  acc 69.81  AUROC 76.22 AUPRC 34.32
+best {'val_mse': 0.453976035118103, 'epoch': 10} -> results/raw_cls/bench_P12_warpformer_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.4574538767337799,
+  "mean_shift_mse": 0.4912051185965538,
+  "mean_degradation": 0.07378064451821399,
+  "worst_mse": 0.5269713401794434,
+  "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+  "mean_unseen_mse": 0.4912051185965538,
+  "mean_unseen_degradation": 0.07378064451821399
+}
+[6/15] ok bench_P12_warpformer_vanilla_s0 (1.6 min)
+[7/15] skip bench_PAM_itransformer_vanilla_s0 (done)
+[8/15] skip bench_P19_itransformer_vanilla_s0 (done)
+[9/15] skip bench_P12_itransformer_vanilla_s0 (done)
+[10/15] skip bench_PAM_patchtst_vanilla_s0 (done)
+[11/15] skip bench_P19_patchtst_vanilla_s0 (done)
+[12/15] skip bench_P12_patchtst_vanilla_s0 (done)
+[13/15] skip bench_PAM_tmix_vanilla_s0 (done)
+[14/15] skip bench_P19_tmix_vanilla_s0 (done)
+[15/15] skip bench_P12_tmix_vanilla_s0 (done)
+
+stage A: 15 ok, 0 failed
+stage C: 15 cells
+
+[1/15] bench_PAM_mtand_opera_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/PAM_distillation.yaml --seed 0 --name bench_PAM_mtand_opera_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=mtand distillation.teacher_ckpt=results/raw_cls/bench_PAM_mtand_vanilla_s0/model.pt --no_wandb
+/home/vmo/Opera/utils.py:137: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  X_list.append(torch.tensor(cur_x[cur_ind]))
+/home/vmo/Opera/utils.py:138: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  Mask_list.append(torch.tensor(cur_mask[cur_ind]))
+/home/vmo/Opera/utils.py:139: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  T_list.append(torch.tensor(cur_t[cur_ind]))
+run bench_PAM_mtand_opera_s0 | device cuda:0 | params 73800 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_PAM_mtand_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+/home/vmo/Opera/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+epoch 000 loss 18.23066 val_mse 1.03234 best 1.03234@0 (2.3s)
+epoch 001 loss 5.30167 val_mse 0.69238 best 0.69238@1 (1.3s)
+epoch 002 loss 3.23551 val_mse 0.63465 best 0.63465@2 (1.3s)
+epoch 003 loss 2.69307 val_mse 0.59475 best 0.59475@3 (1.3s)
+epoch 004 loss 2.16067 val_mse 0.59022 best 0.59022@4 (1.3s)
+epoch 005 loss 1.99026 val_mse 0.53576 best 0.53576@5 (1.3s)
+epoch 006 loss 1.84008 val_mse 0.47620 best 0.47620@6 (1.3s)
+epoch 007 loss 1.75349 val_mse 0.52350 best 0.47620@6 (1.3s)
+epoch 008 loss 1.58544 val_mse 0.48524 best 0.47620@6 (1.3s)
+epoch 009 loss 1.38550 val_mse 0.49396 best 0.47620@6 (1.3s)
+epoch 010 loss 1.34442 val_mse 0.46922 best 0.46922@10 (1.3s)
+epoch 011 loss 1.22943 val_mse 0.47956 best 0.46922@10 (1.3s)
+epoch 012 loss 1.33481 val_mse 0.45860 best 0.45860@12 (1.3s)
+epoch 013 loss 1.19145 val_mse 0.44658 best 0.44658@13 (1.3s)
+epoch 014 loss 1.11365 val_mse 0.42900 best 0.42900@14 (1.3s)
+epoch 015 loss 1.31281 val_mse 0.42995 best 0.42900@14 (1.3s)
+epoch 016 loss 1.17638 val_mse 0.43469 best 0.42900@14 (1.3s)
+epoch 017 loss 1.01950 val_mse 0.42640 best 0.42640@17 (1.3s)
+epoch 018 loss 1.03889 val_mse 0.41923 best 0.41923@18 (1.3s)
+epoch 019 loss 0.95416 val_mse 0.42682 best 0.41923@18 (1.3s)
+epoch 020 loss 0.93349 val_mse 0.41578 best 0.41578@20 (1.3s)
+epoch 021 loss 0.94906 val_mse 0.42719 best 0.41578@20 (1.3s)
+epoch 022 loss 0.93560 val_mse 0.42964 best 0.41578@20 (1.3s)
+epoch 023 loss 0.98188 val_mse 0.43018 best 0.41578@20 (1.3s)
+epoch 024 loss 1.02020 val_mse 0.43953 best 0.41578@20 (1.3s)
+epoch 025 loss 0.93995 val_mse 0.41973 best 0.41578@20 (1.3s)
+epoch 026 loss 0.90312 val_mse 0.43796 best 0.41578@20 (1.3s)
+epoch 027 loss 0.94557 val_mse 0.41352 best 0.41352@27 (1.3s)
+epoch 028 loss 1.08134 val_mse 0.39065 best 0.39065@28 (1.3s)
+epoch 029 loss 0.86261 val_mse 0.40987 best 0.39065@28 (1.3s)
+epoch 030 loss 0.83605 val_mse 0.39675 best 0.39065@28 (1.3s)
+epoch 031 loss 0.95602 val_mse 0.40406 best 0.39065@28 (1.3s)
+epoch 032 loss 0.87295 val_mse 0.43000 best 0.39065@28 (1.3s)
+epoch 033 loss 0.76561 val_mse 0.41574 best 0.39065@28 (1.3s)
+epoch 034 loss 0.94676 val_mse 0.39915 best 0.39065@28 (1.3s)
+epoch 035 loss 0.78917 val_mse 0.38863 best 0.38863@35 (1.3s)
+epoch 036 loss 1.02237 val_mse 0.38921 best 0.38863@35 (1.3s)
+epoch 037 loss 0.87895 val_mse 0.39132 best 0.38863@35 (1.3s)
+epoch 038 loss 0.84199 val_mse 0.40140 best 0.38863@35 (1.3s)
+epoch 039 loss 0.86306 val_mse 0.42368 best 0.38863@35 (1.3s)
+  [identity                                  ] CE 0.3272  acc 90.82  F1 91.73
+  [random_dropout:0.7                        ] CE 0.3903  acc 88.58  F1 89.92
+  [temporal_stride:3                         ] CE 0.3379  acc 90.07  F1 91.13
+  [variable_dropout:0.5                      ] CE 1.2683  acc 68.91  F1 71.15
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.8649  acc 76.97  F1 79.72
+best {'val_mse': 0.38862577080726624, 'epoch': 35} -> results/raw_cls/bench_PAM_mtand_opera_s0/results.json
+summary {
+  "clean_mse": 0.32722336053848267,
+  "mean_shift_mse": 0.7153477519750595,
+  "mean_degradation": 1.1861145573405112,
+  "worst_mse": 1.2682570219039917,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.7153477519750595,
+  "mean_unseen_degradation": 1.1861145573405112
+}
+[1/15] ok bench_PAM_mtand_opera_s0 (1.0 min)
+
+[2/15] bench_P19_mtand_opera_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P19_distillation.yaml --seed 0 --name bench_P19_mtand_opera_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=mtand distillation.teacher_ckpt=results/raw_cls/bench_P19_mtand_vanilla_s0/model.pt --no_wandb
+run bench_P19_mtand_opera_s0 | device cuda:0 | params 82498 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "P19", "patch_size": 3.75, "split_idx": 1, "stride": 3.75}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P19_mtand_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+/home/vmo/Opera/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+epoch 000 loss 6.83236 val_mse 0.24927 best 0.24927@0 (5.0s)
+epoch 001 loss 4.79293 val_mse 0.31633 best 0.24927@0 (3.9s)
+epoch 002 loss 3.84720 val_mse 0.37442 best 0.24927@0 (3.9s)
+epoch 003 loss 3.54891 val_mse 0.31466 best 0.24927@0 (3.9s)
+epoch 004 loss 3.20343 val_mse 0.35686 best 0.24927@0 (3.9s)
+epoch 005 loss 2.86499 val_mse 0.32388 best 0.24927@0 (3.9s)
+epoch 006 loss 2.75537 val_mse 0.30794 best 0.24927@0 (3.9s)
+epoch 007 loss 2.55776 val_mse 0.31545 best 0.24927@0 (3.9s)
+epoch 008 loss 2.44756 val_mse 0.31387 best 0.24927@0 (3.9s)
+epoch 009 loss 2.38335 val_mse 0.36324 best 0.24927@0 (3.9s)
+epoch 010 loss 2.31731 val_mse 0.32692 best 0.24927@0 (3.9s)
+epoch 011 loss 2.20066 val_mse 0.28526 best 0.24927@0 (3.9s)
+epoch 012 loss 2.19914 val_mse 0.34209 best 0.24927@0 (3.9s)
+epoch 013 loss 2.14891 val_mse 0.33804 best 0.24927@0 (4.0s)
+epoch 014 loss 2.04810 val_mse 0.38161 best 0.24927@0 (3.9s)
+early stop
+  [identity                                  ] CE 0.2722  acc 88.46  AUROC 77.05 AUPRC 25.46
+  [random_dropout:0.7                        ] CE 0.4033  acc 80.29  AUROC 77.84 AUPRC 25.71
+  [temporal_stride:3                         ] CE 0.2761  acc 88.20  AUROC 77.14 AUPRC 25.16
+  [variable_dropout:0.5                      ] CE 0.6673  acc 69.90  AUROC 72.17 AUPRC 15.78
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.5946  acc 77.25  AUROC 73.73 AUPRC 15.27
+best {'val_mse': 0.24926665425300598, 'epoch': 0} -> results/raw_cls/bench_P19_mtand_opera_s0/results.json
+summary {
+  "clean_mse": 0.2721628248691559,
+  "mean_shift_mse": 0.48532627522945404,
+  "mean_degradation": 0.7832203037383152,
+  "worst_mse": 0.667275071144104,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.48532627522945404,
+  "mean_unseen_degradation": 0.7832203037383152
+}
+[2/15] ok bench_P19_mtand_opera_s0 (1.4 min)
+
+[3/15] bench_P12_mtand_opera_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P12_distillation.yaml --seed 0 --name bench_P12_mtand_opera_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=mtand distillation.teacher_ckpt=results/raw_cls/bench_P12_mtand_vanilla_s0/model.pt --no_wandb
+run bench_P12_mtand_opera_s0 | device cuda:0 | params 83714 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P12_mtand_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "mtand", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+/home/vmo/Opera/.venv/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+epoch 000 loss 0.70044 val_mse 0.47396 best 0.47396@0 (28.5s)
+epoch 001 loss 0.55685 val_mse 0.43752 best 0.43752@1 (27.1s)
+epoch 002 loss 0.53190 val_mse 0.45122 best 0.43752@1 (27.2s)
+epoch 003 loss 0.51499 val_mse 0.40673 best 0.40673@3 (27.2s)
+epoch 004 loss 0.51685 val_mse 0.45992 best 0.40673@3 (27.2s)
+epoch 005 loss 0.50359 val_mse 0.41022 best 0.40673@3 (27.2s)
+epoch 006 loss 0.49482 val_mse 0.39479 best 0.39479@6 (27.2s)
+epoch 007 loss 0.49472 val_mse 0.43140 best 0.39479@6 (27.2s)
+epoch 008 loss 0.47712 val_mse 0.39945 best 0.39479@6 (27.2s)
+epoch 009 loss 0.48316 val_mse 0.39625 best 0.39479@6 (27.2s)
+epoch 010 loss 0.46847 val_mse 0.39647 best 0.39479@6 (27.2s)
+epoch 011 loss 0.46570 val_mse 0.41710 best 0.39479@6 (27.2s)
+epoch 012 loss 0.46462 val_mse 0.41421 best 0.39479@6 (27.1s)
+epoch 013 loss 0.46072 val_mse 0.39056 best 0.39056@13 (27.2s)
+epoch 014 loss 0.45982 val_mse 0.40822 best 0.39056@13 (27.2s)
+epoch 015 loss 0.45154 val_mse 0.39643 best 0.39056@13 (27.2s)
+epoch 016 loss 0.45151 val_mse 0.41651 best 0.39056@13 (27.2s)
+epoch 017 loss 0.44942 val_mse 0.38537 best 0.38537@17 (27.1s)
+epoch 018 loss 0.44717 val_mse 0.40312 best 0.38537@17 (27.2s)
+epoch 019 loss 0.44135 val_mse 0.41053 best 0.38537@17 (27.2s)
+epoch 020 loss 0.44186 val_mse 0.41514 best 0.38537@17 (27.2s)
+epoch 021 loss 0.44212 val_mse 0.39512 best 0.38537@17 (27.1s)
+epoch 022 loss 0.43582 val_mse 0.38203 best 0.38203@22 (27.2s)
+epoch 023 loss 0.44128 val_mse 0.38795 best 0.38203@22 (27.2s)
+epoch 024 loss 0.43012 val_mse 0.39334 best 0.38203@22 (27.2s)
+epoch 025 loss 0.43369 val_mse 0.40333 best 0.38203@22 (27.2s)
+epoch 026 loss 0.42725 val_mse 0.38707 best 0.38203@22 (27.2s)
+epoch 027 loss 0.43077 val_mse 0.39675 best 0.38203@22 (27.2s)
+epoch 028 loss 0.43396 val_mse 0.38806 best 0.38203@22 (27.2s)
+epoch 029 loss 0.43117 val_mse 0.40972 best 0.38203@22 (27.2s)
+epoch 030 loss 0.41843 val_mse 0.40451 best 0.38203@22 (27.2s)
+epoch 031 loss 0.42496 val_mse 0.39183 best 0.38203@22 (27.2s)
+epoch 032 loss 0.42130 val_mse 0.38022 best 0.38022@32 (27.2s)
+epoch 033 loss 0.42347 val_mse 0.39875 best 0.38022@32 (27.2s)
+epoch 034 loss 0.42699 val_mse 0.39592 best 0.38022@32 (27.2s)
+epoch 035 loss 0.42655 val_mse 0.37528 best 0.37528@35 (27.2s)
+epoch 036 loss 0.42497 val_mse 0.40574 best 0.37528@35 (27.2s)
+epoch 037 loss 0.42241 val_mse 0.38905 best 0.37528@35 (27.2s)
+epoch 038 loss 0.42470 val_mse 0.40521 best 0.37528@35 (27.2s)
+epoch 039 loss 0.41675 val_mse 0.37308 best 0.37308@39 (27.2s)
+  [identity                                  ] CE 0.3536  acc 83.49  AUROC 87.78 AUPRC 51.33
+  [random_dropout:0.7                        ] CE 0.3814  acc 81.40  AUROC 84.40 AUPRC 46.89
+  [temporal_stride:3                         ] CE 0.3586  acc 83.24  AUROC 87.27 AUPRC 50.68
+  [variable_dropout:0.5                      ] CE 0.4078  acc 81.07  AUROC 83.32 AUPRC 44.10
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.3759  acc 83.24  AUROC 85.20 AUPRC 47.67
+best {'val_mse': 0.3730807602405548, 'epoch': 39} -> results/raw_cls/bench_P12_mtand_opera_s0/results.json
+summary {
+  "clean_mse": 0.35357406735420227,
+  "mean_shift_mse": 0.38093893229961395,
+  "mean_degradation": 0.07739500000716455,
+  "worst_mse": 0.40780168771743774,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.38093893229961395,
+  "mean_unseen_degradation": 0.07739500000716455
+}
+[3/15] ok bench_P12_mtand_opera_s0 (18.8 min)
+
+[4/15] bench_PAM_warpformer_opera_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/PAM_distillation.yaml --seed 0 --name bench_PAM_warpformer_opera_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=warpformer distillation.teacher_ckpt=results/raw_cls/bench_PAM_warpformer_vanilla_s0/model.pt --no_wandb
+/home/vmo/Opera/utils.py:137: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  X_list.append(torch.tensor(cur_x[cur_ind]))
+/home/vmo/Opera/utils.py:138: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  Mask_list.append(torch.tensor(cur_mask[cur_ind]))
+/home/vmo/Opera/utils.py:139: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.detach().clone() or sourceTensor.detach().clone().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  T_list.append(torch.tensor(cur_t[cur_ind]))
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+run bench_PAM_warpformer_opera_s0 | device cuda:0 | params 83464 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_PAM_warpformer_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+epoch 000 loss 12.06209 val_mse 2.24185 best 2.24185@0 (1.7s)
+epoch 001 loss 9.74425 val_mse 1.79859 best 1.79859@1 (1.2s)
+epoch 002 loss 7.94573 val_mse 1.56958 best 1.56958@2 (1.3s)
+epoch 003 loss 7.01701 val_mse 1.45757 best 1.45757@3 (1.3s)
+epoch 004 loss 6.27998 val_mse 1.28043 best 1.28043@4 (1.2s)
+epoch 005 loss 5.24280 val_mse 1.15665 best 1.15665@5 (1.3s)
+epoch 006 loss 4.64121 val_mse 1.14369 best 1.14369@6 (1.3s)
+epoch 007 loss 4.15543 val_mse 1.06936 best 1.06936@7 (1.3s)
+epoch 008 loss 3.80608 val_mse 1.02942 best 1.02942@8 (1.3s)
+epoch 009 loss 3.46731 val_mse 1.02652 best 1.02652@9 (1.3s)
+epoch 010 loss 3.23979 val_mse 0.93697 best 0.93697@10 (1.2s)
+epoch 011 loss 3.19717 val_mse 0.90314 best 0.90314@11 (1.3s)
+epoch 012 loss 3.13615 val_mse 0.90409 best 0.90314@11 (1.2s)
+epoch 013 loss 2.84292 val_mse 0.85074 best 0.85074@13 (1.2s)
+epoch 014 loss 2.84812 val_mse 0.89600 best 0.85074@13 (1.2s)
+epoch 015 loss 2.91921 val_mse 0.93311 best 0.85074@13 (1.3s)
+epoch 016 loss 2.73139 val_mse 0.88906 best 0.85074@13 (1.2s)
+epoch 017 loss 2.79311 val_mse 0.88797 best 0.85074@13 (1.2s)
+epoch 018 loss 2.75700 val_mse 0.84890 best 0.84890@18 (1.3s)
+epoch 019 loss 2.72020 val_mse 0.85804 best 0.84890@18 (1.2s)
+epoch 020 loss 2.71839 val_mse 0.84255 best 0.84255@20 (1.3s)
+epoch 021 loss 2.64676 val_mse 0.84401 best 0.84255@20 (1.3s)
+epoch 022 loss 2.56525 val_mse 0.81438 best 0.81438@22 (1.3s)
+epoch 023 loss 2.60052 val_mse 0.83902 best 0.81438@22 (1.2s)
+epoch 024 loss 2.57274 val_mse 0.83968 best 0.81438@22 (1.2s)
+epoch 025 loss 2.52071 val_mse 0.82884 best 0.81438@22 (1.3s)
+epoch 026 loss 2.46594 val_mse 0.79345 best 0.79345@26 (1.2s)
+epoch 027 loss 2.51144 val_mse 0.84123 best 0.79345@26 (1.2s)
+epoch 028 loss 2.42520 val_mse 0.77030 best 0.77030@28 (1.2s)
+epoch 029 loss 2.38075 val_mse 0.83956 best 0.77030@28 (1.3s)
+epoch 030 loss 2.39314 val_mse 0.79648 best 0.77030@28 (1.3s)
+epoch 031 loss 2.49781 val_mse 0.84204 best 0.77030@28 (1.2s)
+epoch 032 loss 2.39626 val_mse 0.80151 best 0.77030@28 (1.2s)
+epoch 033 loss 2.37981 val_mse 0.79574 best 0.77030@28 (1.2s)
+epoch 034 loss 2.37413 val_mse 0.78478 best 0.77030@28 (1.2s)
+epoch 035 loss 2.32353 val_mse 0.78576 best 0.77030@28 (1.3s)
+epoch 036 loss 2.36087 val_mse 0.82254 best 0.77030@28 (1.2s)
+epoch 037 loss 2.48545 val_mse 0.77766 best 0.77030@28 (1.3s)
+epoch 038 loss 2.36761 val_mse 0.78103 best 0.77030@28 (1.3s)
+early stop
+  [identity                                  ] CE 0.7364  acc 75.66  F1 77.39
+  [random_dropout:0.7                        ] CE 1.0973  acc 64.61  F1 66.08
+  [temporal_stride:3                         ] CE 0.8264  acc 75.09  F1 75.65
+  [variable_dropout:0.5                      ] CE 1.6687  acc 53.93  F1 56.56
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.1829  acc 65.17  F1 67.06
+best {'val_mse': 0.7703043222427368, 'epoch': 28} -> results/raw_cls/bench_PAM_warpformer_opera_s0/results.json
+summary {
+  "clean_mse": 0.7364210486412048,
+  "mean_shift_mse": 1.1938174217939377,
+  "mean_degradation": 0.6211071424379982,
+  "worst_mse": 1.6686699390411377,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.1938174217939377,
+  "mean_unseen_degradation": 0.6211071424379982
+}
+[4/15] ok bench_PAM_warpformer_opera_s0 (1.0 min)
+
+[5/15] bench_P19_warpformer_opera_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P19_distillation.yaml --seed 0 --name bench_P19_warpformer_opera_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=warpformer distillation.teacher_ckpt=results/raw_cls/bench_P19_warpformer_vanilla_s0/model.pt --no_wandb
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+run bench_P19_warpformer_opera_s0 | device cuda:0 | params 84546 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "P19", "patch_size": 3.75, "split_idx": 1, "stride": 3.75}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P19_warpformer_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+/home/vmo/Opera/src/models/irregular_baselines.py:255: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tr = nn.TransformerEncoder(layer, max(1, args.nlayer - 1))
+epoch 000 loss 1.24730 val_mse 0.51545 best 0.51545@0 (2.9s)
+epoch 001 loss 0.90187 val_mse 0.49459 best 0.49459@1 (2.3s)
+epoch 002 loss 0.77220 val_mse 0.30935 best 0.30935@2 (2.3s)
+epoch 003 loss 0.70917 val_mse 0.28237 best 0.28237@3 (2.3s)
+epoch 004 loss 0.69996 val_mse 0.36420 best 0.28237@3 (2.3s)
+epoch 005 loss 0.65254 val_mse 0.34864 best 0.28237@3 (2.3s)
+epoch 006 loss 0.63603 val_mse 0.30552 best 0.28237@3 (2.3s)
+epoch 007 loss 0.64541 val_mse 0.25418 best 0.25418@7 (2.3s)
+epoch 008 loss 0.65520 val_mse 0.22667 best 0.22667@8 (2.3s)
+epoch 009 loss 0.63927 val_mse 0.27019 best 0.22667@8 (2.3s)
+epoch 010 loss 0.63622 val_mse 0.28701 best 0.22667@8 (2.3s)
+epoch 011 loss 0.62722 val_mse 0.30347 best 0.22667@8 (2.3s)
+epoch 012 loss 0.63266 val_mse 0.31996 best 0.22667@8 (2.3s)
+epoch 013 loss 0.63059 val_mse 0.31339 best 0.22667@8 (2.4s)
+epoch 014 loss 0.62553 val_mse 0.36255 best 0.22667@8 (2.3s)
+epoch 015 loss 0.62595 val_mse 0.34329 best 0.22667@8 (2.3s)
+epoch 016 loss 0.64250 val_mse 0.29111 best 0.22667@8 (2.3s)
+epoch 017 loss 0.63211 val_mse 0.27302 best 0.22667@8 (2.3s)
+epoch 018 loss 0.63133 val_mse 0.27443 best 0.22667@8 (2.3s)
+early stop
+  [identity                                  ] CE 0.2292  acc 93.97  AUROC 87.78 AUPRC 51.53
+  [random_dropout:0.7                        ] CE 0.2676  acc 91.55  AUROC 86.11 AUPRC 46.06
+  [temporal_stride:3                         ] CE 0.3290  acc 85.36  AUROC 86.44 AUPRC 49.28
+  [variable_dropout:0.5                      ] CE 0.2884  acc 89.98  AUROC 84.57 AUPRC 44.36
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.6151  acc 76.01  AUROC 77.94 AUPRC 17.52
+best {'val_mse': 0.22667396068572998, 'epoch': 8} -> results/raw_cls/bench_P19_warpformer_opera_s0/results.json
+summary {
+  "clean_mse": 0.22915513813495636,
+  "mean_shift_mse": 0.37501461058855057,
+  "mean_degradation": 0.6365097184410204,
+  "worst_mse": 0.6150622963905334,
+  "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+  "mean_unseen_mse": 0.37501461058855057,
+  "mean_unseen_degradation": 0.6365097184410204
+}
+[5/15] ok bench_P19_warpformer_opera_s0 (1.1 min)
+
+[6/15] bench_P12_warpformer_opera_s0
+  /home/vmo/Opera/.venv/bin/python scripts/train.py --config configs/P12_distillation.yaml --seed 0 --name bench_P12_warpformer_opera_s0 --out results/raw_cls --conditions identity,random_dropout:0.7,temporal_stride:3,variable_dropout:0.5,temporal_stride:3+variable_group_dropout:0.3 --set model.backbone=warpformer distillation.teacher_ckpt=results/raw_cls/bench_P12_warpformer_vanilla_s0/model.pt --no_wandb

@@ -1,0 +1,18 @@
+run _smoke_P12_tpatchgnn | device cuda:0 | params 185436 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tpatchgnn", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 1, "lr": 0.001, "min_epochs": 1, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.63325 val_mse 0.72602 best 0.72602@0 (29.5s)
+  [identity                                  ] CE 0.7336  acc 51.88  AUROC 68.72 AUPRC 23.56
+  [random_dropout:0.7                        ] CE 0.7243  acc 52.29  AUROC 68.29 AUPRC 23.55
+  [temporal_stride:3                         ] CE 0.7464  acc 50.38  AUROC 68.52 AUPRC 23.26
+  [variable_dropout:0.5                      ] CE 0.7109  acc 53.29  AUROC 68.18 AUPRC 23.47
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.7343  acc 51.46  AUROC 68.42 AUPRC 23.93
+best {'val_mse': 0.7260153889656067, 'epoch': 0} -> results/raw_cls/_smoke/_smoke_P12_tpatchgnn/results.json
+summary {
+  "clean_mse": 0.7336249947547913,
+  "mean_shift_mse": 0.7289831340312958,
+  "mean_degradation": -0.006327293585528654,
+  "worst_mse": 0.7463715076446533,
+  "worst_condition": "temporal_stride:3",
+  "mean_unseen_mse": 0.7289831340312958,
+  "mean_unseen_degradation": -0.006327293585528654
+}

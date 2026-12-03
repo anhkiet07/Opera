@@ -1,0 +1,186 @@
+{
+  "config": {
+    "experiment": "E0_baseline",
+    "data": {
+      "name": "P12",
+      "history": 48,
+      "patch_size": 6,
+      "stride": 6,
+      "batch_size": 8,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "grud",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "identity"
+      ],
+      "num_views": 1,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": false,
+      "teacher_type": "frozen",
+      "teacher_ckpt": null,
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 2
+  },
+  "info": {
+    "name": "P12",
+    "task": "classification",
+    "input_dim": 36,
+    "n_class": 2,
+    "d_static": 9,
+    "history": 48,
+    "pred_window": 0,
+    "patch_size": 6.0,
+    "stride": 6.0,
+    "npatch": 8,
+    "maxlen": 0,
+    "batch_size": 8,
+    "split_idx": 1,
+    "n_train": 9590,
+    "n_val": 1199,
+    "n_test": 1199,
+    "n_train_batches": 1035,
+    "n_val_batches": 150,
+    "n_test_batches": 150
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.4276895821094513,
+      "ce": 0.4276895821094513,
+      "acc": 79.64970809007507,
+      "f1": 68.02219326856654,
+      "precision": 65.84594573539097,
+      "recall": 77.80587833219413,
+      "auroc": 84.83129310880506,
+      "auprc": 50.21181037614464,
+      "mae": 15.168706891194944,
+      "condition": "identity",
+      "n_series": 1199,
+      "infer_ms_per_series": 7.685661315917969
+    },
+    "random_dropout:0.7": {
+      "mse": 0.5118553042411804,
+      "ce": 0.5118553042411804,
+      "acc": 73.47789824854046,
+      "f1": 62.48701298701299,
+      "precision": 62.28033762280339,
+      "recall": 74.2652084757348,
+      "auroc": 81.9412166780588,
+      "auprc": 43.77981015715216,
+      "mae": 18.058783321941206,
+      "condition": "random_dropout:0.7",
+      "n_series": 1199,
+      "infer_ms_per_series": 7.745499805771778
+    },
+    "temporal_stride:3": {
+      "mse": 0.4546765983104706,
+      "ce": 0.4546765983104706,
+      "acc": 77.56463719766472,
+      "f1": 66.06355028477573,
+      "precision": 64.48465045798325,
+      "recall": 76.6097060833903,
+      "auroc": 84.30559870751259,
+      "auprc": 49.454300534696785,
+      "mae": 15.694401292487413,
+      "condition": "temporal_stride:3",
+      "n_series": 1199,
+      "infer_ms_per_series": 7.688451946726235
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.5085956454277039,
+      "ce": 0.5085956454277039,
+      "acc": 73.89491242702252,
+      "f1": 62.14487525936148,
+      "precision": 61.7190071443784,
+      "recall": 72.56664388243334,
+      "auroc": 80.28211023426334,
+      "auprc": 43.630693608122215,
+      "mae": 19.717889765736658,
+      "condition": "variable_dropout:0.5",
+      "n_series": 1199,
+      "infer_ms_per_series": 7.678320847321193
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.4788600504398346,
+      "ce": 0.4788600504398346,
+      "acc": 75.22935779816514,
+      "f1": 63.38185890257558,
+      "precision": 62.51993620414673,
+      "recall": 73.60902255639098,
+      "auroc": 81.87286397812714,
+      "auprc": 47.80227494413561,
+      "mae": 18.127136021872857,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 1199,
+      "infer_ms_per_series": 7.676976436968144
+    }
+  },
+  "summary": {
+    "clean_mse": 0.4276895821094513,
+    "mean_shift_mse": 0.48849689960479736,
+    "mean_degradation": 0.14217628868917526,
+    "worst_mse": 0.5118553042411804,
+    "worst_condition": "random_dropout:0.7",
+    "mean_unseen_mse": 0.48849689960479736,
+    "mean_unseen_degradation": 0.14217628868917526
+  },
+  "cost": {
+    "n_params": 35098,
+    "train_time_per_epoch_s": 219.8631156126658,
+    "total_train_time_s": 3297.946734189987,
+    "epochs_run": 15,
+    "peak_gpu_mem_mb": 2063.6025390625,
+    "infer_ms_per_series": 7.685661315917969
+  },
+  "best": {
+    "val_mse": 0.44759443402290344,
+    "epoch": 1
+  },
+  "run": {
+    "name": "bench_P12_grud_vanilla_s2",
+    "seed": 2,
+    "config_path": "configs/P12_baseline.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E0_baseline",
+    "dataset": "P12"
+  }
+}

@@ -1,0 +1,39 @@
+run bench_P12_warpformer_vanilla_s0 | device cuda:0 | params 84866 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.63137 val_mse 0.72551 best 0.72551@0 (4.4s)
+epoch 001 loss 0.59603 val_mse 0.59108 best 0.59108@1 (3.9s)
+epoch 002 loss 0.58074 val_mse 0.51060 best 0.51060@2 (3.9s)
+epoch 003 loss 0.57643 val_mse 0.56206 best 0.51060@2 (3.9s)
+epoch 004 loss 0.57638 val_mse 0.66001 best 0.51060@2 (3.8s)
+epoch 005 loss 0.56960 val_mse 0.67693 best 0.51060@2 (4.0s)
+epoch 006 loss 0.56562 val_mse 0.49274 best 0.49274@6 (3.9s)
+epoch 007 loss 0.55698 val_mse 0.57061 best 0.49274@6 (3.9s)
+epoch 008 loss 0.54996 val_mse 0.53618 best 0.49274@6 (3.9s)
+epoch 009 loss 0.55191 val_mse 0.56761 best 0.49274@6 (3.9s)
+epoch 010 loss 0.54601 val_mse 0.45398 best 0.45398@10 (3.9s)
+epoch 011 loss 0.54098 val_mse 0.56208 best 0.45398@10 (3.9s)
+epoch 012 loss 0.54095 val_mse 0.57901 best 0.45398@10 (3.9s)
+epoch 013 loss 0.53629 val_mse 0.46800 best 0.45398@10 (3.9s)
+epoch 014 loss 0.53299 val_mse 0.52316 best 0.45398@10 (4.0s)
+epoch 015 loss 0.52919 val_mse 0.56299 best 0.45398@10 (3.9s)
+epoch 016 loss 0.52609 val_mse 0.63717 best 0.45398@10 (3.8s)
+epoch 017 loss 0.52264 val_mse 0.54260 best 0.45398@10 (3.9s)
+epoch 018 loss 0.52089 val_mse 0.47895 best 0.45398@10 (3.8s)
+epoch 019 loss 0.50261 val_mse 0.69330 best 0.45398@10 (3.8s)
+epoch 020 loss 0.50166 val_mse 0.51978 best 0.45398@10 (3.9s)
+early stop
+  [identity                                  ] CE 0.4575  acc 75.31  AUROC 78.73 AUPRC 33.57
+  [random_dropout:0.7                        ] CE 0.4670  acc 76.56  AUROC 77.10 AUPRC 32.19
+  [temporal_stride:3                         ] CE 0.4903  acc 73.73  AUROC 78.41 AUPRC 34.05
+  [variable_dropout:0.5                      ] CE 0.4806  acc 74.73  AUROC 74.88 AUPRC 29.32
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.5270  acc 69.81  AUROC 76.22 AUPRC 34.32
+best {'val_mse': 0.453976035118103, 'epoch': 10} -> results/raw_cls/bench_P12_warpformer_vanilla_s0/results.json
+summary {
+  "clean_mse": 0.4574538767337799,
+  "mean_shift_mse": 0.4912051185965538,
+  "mean_degradation": 0.07378064451821399,
+  "worst_mse": 0.5269713401794434,
+  "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+  "mean_unseen_mse": 0.4912051185965538,
+  "mean_unseen_degradation": 0.07378064451821399
+}

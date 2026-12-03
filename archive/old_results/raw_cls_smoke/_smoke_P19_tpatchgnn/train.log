@@ -1,0 +1,18 @@
+run _smoke_P19_tpatchgnn | device cuda:0 | params 185204 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "P19", "patch_size": 3.75, "split_idx": 1, "stride": 3.75}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tpatchgnn", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 1, "lr": 0.001, "min_epochs": 1, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.56504 val_mse 0.49338 best 0.49338@0 (7.3s)
+  [identity                                  ] CE 0.5000  acc 87.01  AUROC 86.79 AUPRC 50.16
+  [random_dropout:0.7                        ] CE 0.3568  acc 92.55  AUROC 84.26 AUPRC 46.23
+  [temporal_stride:3                         ] CE 0.5011  acc 86.78  AUROC 86.56 AUPRC 49.95
+  [variable_dropout:0.5                      ] CE 0.3351  acc 93.92  AUROC 83.10 AUPRC 41.54
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.6978  acc 79.34  AUROC 76.66 AUPRC 20.16
+best {'val_mse': 0.49338239431381226, 'epoch': 0} -> results/raw_cls/_smoke/_smoke_P19_tpatchgnn/results.json
+summary {
+  "clean_mse": 0.5000280141830444,
+  "mean_shift_mse": 0.47269199043512344,
+  "mean_degradation": -0.054668984481965714,
+  "worst_mse": 0.6978188157081604,
+  "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+  "mean_unseen_mse": 0.47269199043512344,
+  "mean_unseen_degradation": -0.054668984481965714
+}

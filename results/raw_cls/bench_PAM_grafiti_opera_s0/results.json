@@ -1,0 +1,183 @@
+{
+  "config": {
+    "experiment": "E2_distillation",
+    "data": {
+      "name": "PAM",
+      "history": 24,
+      "patch_size": 10,
+      "stride": 10,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "grafiti",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "random_dropout:0.1",
+        "random_dropout:0.25",
+        "random_dropout:0.4",
+        "temporal_stride:2",
+        "burst:0.2",
+        "burst:0.3",
+        "variable_dropout:0.2",
+        "local_mask:0.3"
+      ],
+      "num_views": 2,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": true,
+      "teacher_type": "frozen",
+      "teacher_ckpt": "results/raw_cls/bench_PAM_grafiti_vanilla_s0/model.pt",
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 0
+  },
+  "info": {
+    "name": "PAM",
+    "task": "classification",
+    "input_dim": 17,
+    "n_class": 8,
+    "d_static": 0,
+    "history": 60,
+    "pred_window": 0,
+    "patch_size": 10.0,
+    "stride": 10.0,
+    "npatch": 6,
+    "maxlen": 0,
+    "batch_size": 32,
+    "split_idx": 1,
+    "n_train": 4266,
+    "n_val": 533,
+    "n_test": 534,
+    "n_train_batches": 133,
+    "n_val_batches": 17,
+    "n_test_batches": 17
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.3192868232727051,
+      "ce": 0.3192868232727051,
+      "acc": 90.63670411985018,
+      "f1": 91.73314282514755,
+      "precision": 92.10383073971313,
+      "recall": 91.45658776645077,
+      "mae": 8.266857174852447,
+      "condition": "identity",
+      "n_series": 534,
+      "infer_ms_per_series": 0.10688563857632183
+    },
+    "random_dropout:0.7": {
+      "mse": 0.6575433611869812,
+      "ce": 0.6575433611869812,
+      "acc": 80.33707865168539,
+      "f1": 82.53066501080998,
+      "precision": 88.10949173672849,
+      "recall": 79.7985333775014,
+      "mae": 17.469334989190017,
+      "condition": "random_dropout:0.7",
+      "n_series": 534,
+      "infer_ms_per_series": 0.1061248422115483
+    },
+    "temporal_stride:3": {
+      "mse": 0.4194190204143524,
+      "ce": 0.4194190204143524,
+      "acc": 88.01498127340824,
+      "f1": 89.26585325406032,
+      "precision": 90.26171294730247,
+      "recall": 88.52333913959575,
+      "mae": 10.734146745939682,
+      "condition": "temporal_stride:3",
+      "n_series": 534,
+      "infer_ms_per_series": 0.1068159882048989
+    },
+    "variable_dropout:0.5": {
+      "mse": 1.0345726013183594,
+      "ce": 1.0345726013183594,
+      "acc": 69.10112359550563,
+      "f1": 72.54431170204218,
+      "precision": 84.68197522886716,
+      "recall": 67.85923634051542,
+      "mae": 27.45568829795782,
+      "condition": "variable_dropout:0.5",
+      "n_series": 534,
+      "infer_ms_per_series": 0.10656596123056018
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.8396977186203003,
+      "ce": 0.8396977186203003,
+      "acc": 76.59176029962546,
+      "f1": 79.5933540034285,
+      "precision": 86.27247703960617,
+      "recall": 76.1625899369824,
+      "mae": 20.4066459965715,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 534,
+      "infer_ms_per_series": 0.10656640770730008
+    }
+  },
+  "summary": {
+    "clean_mse": 0.3192868232727051,
+    "mean_shift_mse": 0.7378081753849983,
+    "mean_degradation": 1.310800576805612,
+    "worst_mse": 1.0345726013183594,
+    "worst_condition": "variable_dropout:0.5",
+    "mean_unseen_mse": 0.7378081753849983,
+    "mean_unseen_degradation": 1.310800576805612
+  },
+  "cost": {
+    "n_params": 182921,
+    "train_time_per_epoch_s": 2.9204998075962068,
+    "total_train_time_s": 116.81999230384827,
+    "epochs_run": 40,
+    "peak_gpu_mem_mb": 704.4482421875,
+    "infer_ms_per_series": 0.10688563857632183
+  },
+  "best": {
+    "val_mse": 0.3595523238182068,
+    "epoch": 37
+  },
+  "run": {
+    "name": "bench_PAM_grafiti_opera_s0",
+    "seed": 0,
+    "config_path": "configs/PAM_distillation.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E2_distillation",
+    "dataset": "PAM"
+  }
+}

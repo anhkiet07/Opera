@@ -44,6 +44,8 @@ class Trainer:
         self.patience = int(t.get("patience", 8))
         self.min_epochs = int(t.get("min_epochs", 10))
         self.lr = float(t.get("lr", 1e-3))
+        # max grad norm; 0 = off (the default, so runs without it are unchanged)
+        self.grad_clip = float(t.get("grad_clip", 0) or 0)
         self.opt = torch.optim.Adam(model.parameters(), lr=self.lr)
 
         self.obs_gen = ObservationProcessGenerator.from_config(cfg.get("observation"), seed=cfg.get("seed", 0),
@@ -99,6 +101,8 @@ class Trainer:
             loss, logs = opera_step(self.model, batch, views, teacher=self.teacher, cfg=self.cfg,
                                     collect_diag=(it == 0))
             loss.backward()
+            if self.grad_clip > 0:
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
             self.opt.step()
             if self.teacher is not None:
                 self.teacher.update(self.model)

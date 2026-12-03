@@ -1,0 +1,18 @@
+run _smoke_P12_grafiti | device cuda:0 | params 184323 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "grafiti", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 1, "lr": 0.001, "min_epochs": 1, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.56555 val_mse 0.66516 best 0.66516@0 (34.9s)
+  [identity                                  ] CE 0.6414  acc 65.05  AUROC 83.17 AUPRC 41.60
+  [random_dropout:0.7                        ] CE 0.4126  acc 82.49  AUROC 79.57 AUPRC 39.23
+  [temporal_stride:3                         ] CE 0.6168  acc 66.72  AUROC 83.06 AUPRC 42.80
+  [variable_dropout:0.5                      ] CE 0.4057  acc 82.82  AUROC 80.29 AUPRC 35.91
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.5054  acc 74.56  AUROC 79.93 AUPRC 39.39
+best {'val_mse': 0.6651642918586731, 'epoch': 0} -> results/raw_cls/_smoke/_smoke_P12_grafiti/results.json
+summary {
+  "clean_mse": 0.6413805484771729,
+  "mean_shift_mse": 0.4851185083389282,
+  "mean_degradation": -0.24363389334032182,
+  "worst_mse": 0.616784930229187,
+  "worst_condition": "temporal_stride:3",
+  "mean_unseen_mse": 0.4851185083389282,
+  "mean_unseen_degradation": -0.24363389334032182
+}

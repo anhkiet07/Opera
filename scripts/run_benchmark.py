@@ -200,6 +200,12 @@ def main():
     ap.add_argument("--seeds", default=None,
                     help="comma-separated subset of the stage's seeds, e.g. 2. Lets a cluster put one "
                          "(setting, backbone, seed) cell in each array task.")
+    ap.add_argument("--conditions", default=CONDITIONS,
+                    help="comma-separated test conditions; 'identity' scores clean only, and the shifted "
+                         "conditions can be added later from the checkpoint with scripts/reevaluate.py")
+    ap.add_argument("--gpu_wait_mb", type=int, default=1500,
+                    help="wait before each cell until the GPU holds at most this many MB. Raise it when "
+                         "several launchers share one large card on purpose.")
     ap.add_argument("--dry_run", action="store_true")
     ap.add_argument("--quick", action="store_true", help="smoke only: cap records, hides OOM")
     ap.add_argument("--no_wandb", action="store_true")
@@ -257,14 +263,14 @@ def main():
             overrides.append(f"distillation.teacher_ckpt={ckpt}")
 
         cmd = [PYTHON, "scripts/train.py", "--config", cfg, "--seed", str(seed),
-               "--name", name, "--out", a.out, "--conditions", CONDITIONS, "--set", *overrides]
+               "--name", name, "--out", a.out, "--conditions", a.conditions, "--set", *overrides]
         if a.no_wandb or a.stage == "smoke":
             cmd.append("--no_wandb")
 
         print(f"\n[{i}/{len(cells)}] {name}\n  {' '.join(cmd)}", flush=True)
         if a.dry_run:
             continue
-        wait_for_free_gpu()
+        wait_for_free_gpu(a.gpu_wait_mb)
         t0 = time.time()
         rc = subprocess.call(cmd)
         dt = time.time() - t0

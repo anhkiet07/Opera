@@ -1,106 +1,40 @@
-%% Introduction: problem, missing evaluation dimension, phenomenon, insight, method, supporting mechanisms,
-%% results, and three contributions. See CLAUDE_paper.md section 6.
-%% Included by sigconf.tex. Do not add a preamble here.
-
 \section{Introduction}
-Irregular sampling is a property of how temporal systems are recorded, not of the systems themselves. A
-laboratory value exists in a patient's record because a clinician ordered it; a weather station reports at the
-rate its hardware and maintenance schedule permit; a wearable device logs motion only while it has contact and
-power. In each case the data are the outcome of two processes: the temporal dynamics of the system, and the
-\emph{observation process} that samples them.
 
-A large literature builds encoders for the resulting data, including recurrent models with decay
-\cite{che2018grud}, continuous-time latent models \cite{rubanova2019latentode,debrouwer2019gruodebayes,kidger2020ncde},
-set-function and attention aggregation \cite{horn2020seft,shukla2021mtand}, graph-guided models
-\cite{zhang2022raindrop,zhang2024tpatchgnn} and query-based embeddings that let standard multivariate backbones
-consume irregular observations directly \cite{lim2026quite}. These methods differ in how they represent a
-\emph{given} set of observations, and each is trained and evaluated under one observation process: the one the
-benchmark happens to encode. The observation process, however, is not fixed by the domain. Another hospital
-orders panels on another schedule, a sensor network is redeployed with a new sampling policy, a firmware update
-changes when readings are written. We call this \emph{observation-process shift}: $P(\Sobs)$ moves while the
-underlying dynamics $P(X)$ stay comparable, and a protocol that draws train and test data from a single
-observation process cannot see it.
+Temporal data reflect both how a system evolves and how that system is measured. For example, a patient's physiological state changes continuously, but the recorded measurements depend on when clinicians choose to order laboratory tests. The first process describes the underlying trajectory, while the second determines which parts of that trajectory become available to a model.
 
-\begin{figure}[t]
+\emph{Irregular time-series models} have largely focused on representing the observations that are available. Existing approaches use recurrent models with decay \cite{che2018grud}, continuous-time latent dynamics \cite{rubanova2019latentode,debrouwer2019gruodebayes,kidger2020ncde}, set and attention-based aggregation \cite{horn2020seft,shukla2021mtand}, graph-guided representations \cite{zhang2022raindrop,zhang2024tpatchgnn}, and query-based embeddings that allow standard multivariate backbones to consume irregular observations directly \cite{lim2026quite}. These methods are typically trained and evaluated using the same observation process. As a result, they can be robust to irregular observations encountered during training while remaining sensitive to changes in how the system is observed at deployment. 
+
+Classical missing data theory formally characterizes how observations are omitted through mechanisms such as Missing Completely At Random or Missing At Random \cite{rubin1976missing}. While a rich literature addresses representation learning under missingness \cite{li2020missing}, these frameworks typically assume the underlying missingness mechanism itself remains stationary across datasets. We study a distinct and overlooked source of distribution shift, which we call \emph{observation-process shift}. In this setting, the underlying distribution of the system trajectory and the prediction target remain perfectly stationary, but the missingness mechanism governing data availability changes between training and deployment. For example, a hospital may alter its measurement schedule or adopt new administrative protocols while the patient's physiological dynamics and clinical risk remain unchanged. The model therefore faces a fundamentally different observation process even though the underlying prediction problem is identical. Standard train--test splits do not reveal this failure mode because both splits are generated under the original observation process, leaving models entirely unprepared for structural changes in data availability at deployment.
+
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig2_observation_shift.pdf}
-\caption{Systolic blood pressure over the 24\,h history of one PhysioNet 2012 ICU stay
-\cite{silva2012physionet}, as five observation processes deliver it. Filled markers are the observations
-handed to the model; hollow ones were recorded but withheld, so filled plus hollow is the same record in every
-panel and \emph{the underlying history never changes}. The processes are: (b) \emph{density}, each
+\caption{Systolic blood pressure over the 24\,h history of one PhysioNet~\cite{silva2012physionet}, as five observation processes deliver it. Filled markers are the observations
+handed to the model; hollow ones were recorded but withheld. The processes are: (b) \emph{density}, each
 observation dropped independently with probability $0.7$; (c) \emph{timing}, every third observation of each
-variable retained; (d) \emph{variables}, half of the variables removed outright; (e) \emph{composed}, (c)
+variable retained; (d) \emph{variables}, half of the variables removed; (e) \emph{composed}, (c)
 together with the removal of contiguous variable groups.
-Each heading gives the evaluated test MSE \emph{for this channel alone}\prelim, not averaged over the 41
-variables, so the picture and the number describe the same quantity. Removing the channel itself costs the
+The MSE is for this channel alone. Removing the channel itself costs the
 most, $0.0048$ to $0.0368$ in (d), where none of its $45$ observations survive.
 Comparing (c) and (e) shows that the cost is not set by this channel's own observations: both leave it exactly
-$15$, yet (e) also deletes $8$ whole variables and a third of the observations elsewhere, and the error on
-\emph{this} channel still nearly doubles, $0.0135$ to $0.0250$. What a process does to the other
-channels changes what can be predicted here. Draws use the evaluation seed, unchanged across panels.}
+$15$, yet (e) also deletes the observations elsewhere, and the error on
+\emph{this} channel doubles, $0.0135$ to $0.0250$.}
 \label{fig:views}
-\end{figure}
+\end{figure*}
 
-The shift is easy to measure and can be large. Re-observing only the \emph{history} of each held-out input
-through a different admissible process, with the prediction targets untouched (Figure~\ref{fig:views}), raises
-the error of a wearable-sensor forecaster by a factor of nineteen and of a clinical forecaster by a factor of
-two, while leaving a climate forecaster essentially unaffected. Two controlled comparisons sharpen this.
-Observation density does not determine the damage: among processes that each delete about half of the
-observations, error varies by up to $3.8\times$ depending on which half. And the damaging \emph{kind} of loss is
-modality-dependent, with removal of whole variables dominating on clinical records and temporal subsampling
-dominating on body-sensor records. A method that treats irregularity as a scalar corruption level cannot
-represent either observation.
+We make this shift measurable by re-observing each held-out history through a different admissible observation process while keeping its prediction target unchanged. Figure~\ref{fig:views} illustrates this mechanism using a patient history from the PhysioNet dataset~\cite{silva2012physionet}. By systematically withholding recorded measurements according to distinct processes—such as random dropout, temporal subsampling, or channel removal—the model receives radically different inputs even though the underlying physiological trajectory is fixed. This isolates the effect of observation-process shift from standard covariate shift. This evaluation reveals that the resulting performance degradation is substantial and highly variable. More importantly, the severity of the shift cannot be explained by data sparsity alone. Processes that remove approximately the same fraction of observations produce drastically different errors depending on the structure of the missingness. As Figure~\ref{fig:views} demonstrates, two processes can leave the exact same number of measurements for a target channel, yet yield a doubled prediction error simply because one process removes critical correlating information from other variables. The most damaging type of observation loss is therefore deeply tied to both cross-channel dependencies and the underlying data modality. These findings emphasize that robustness must be evaluated against the specific structure of the observation process rather than a global scalar measure of observation density.
 
-The starting point for our method is an asymmetry between training and deployment. At deployment the model is
-given whatever the observation process supplies, and no more. During training, however, the same history can be
-re-observed as often as we like, including through a process \emph{richer} than the one the model will face.
-That richer observation is never available at test time, which makes it privileged information in the sense of
-Learning Using Privileged Information \cite{vapnik2015lupi}: a training-time signal about the trajectory that the deployment view only partly
-reveals.
+This motivates a simple question: \emph{If the observation process can change at deployment, can we make models robust by exposing them to different observation processes during training?} We address this question with \emph{OPERA}, a training framework designed for robustness to observation-process shift. OPERA combines two complementary mechanisms that address distinct but interlocking challenges: \emph{observation-process augmentation} and \emph{privileged observation self-distillation}. The motivation for combining these two phases stems from the limitations of using either in isolation. \emph{Observation-process augmentation} generates multiple admissible observations of each training trajectory, forcing the model to encounter varied sparsity patterns. However, learning to map artificially sparsified sequences directly to hard ground-truth labels is inherently brittle. When restricted to sparse inputs, a model will often overfit to spurious correlations within the augmented missingness patterns just to minimize training error. To prevent this, Phase 1 creates the necessary environmental diversity, setting the stage for \emph{privileged observation self-distillation} (Phase 2) to act as a powerful regularizer. Phase 2 exploits an information advantage available only during training. In this phase, we can observe the same history through a richer, uncorrupted observation process. A teacher network receives this dense view, while a student receives the augmented, sparse views generated in Phase 1. By training the student to match the teacher's task-level predictive distribution—in addition to the ground-truth target—the teacher effectively filters the signal. It passes on soft knowledge about what can and cannot be reliably predicted from the underlying trajectory, preventing the student from memorizing the artifacts of its restricted observation window. Because the student learns to approximate the teacher's generalized understanding rather than overfitting to the noise of the sparse data, it develops a much more robust representation of the underlying dynamics. The richer observation and teacher are used exclusively during training and are discarded at inference.
 
-We turn this into a training mechanism we call \emph{privileged observation self-distillation} (POSD). A teacher
-$f_{\theta_T}$ receives a rich observation $\Sobs_{\mathrm{rich}}(X)$ of a history; a student $f_\theta$
-receives a sparse observation $\Sobs(X)$ of the \emph{same} history, over the same prediction times and with the
-same supervision; and the student is trained to match the teacher's task-level output in addition to the ground
-truth. The teacher is not a larger or better-trained model, and it does not solve a different problem: it is the
-same predictive model family with more information about the same trajectory. Its output therefore encodes what
-is predictable from that trajectory when less of it has been discarded, which is exactly the target the student
-should aim at from its restricted view. The teacher, the rich view and its extra forward pass all disappear
-after training.
+Our contributions can be summarized as: 
 
-POSD is supported by a second mechanism and, conditionally, a third. \emph{Observation-process augmentation}
-draws several observation processes per training trajectory from a mixture and trains on all of the resulting
-views, treating the process as nuisance variation to randomise over; it is what exposes the student to process
-variation in the first place, and it is the source of most of the robustness we measure. \emph{Hard
-observation-process mining} instead searches a constrained candidate pool for the admissible process the current
-model handles worst. Because its benefit turns on a property of the candidate pool rather than of the mechanism,
-we keep it out of the headline configuration: 	extbf{OPERA} is augmentation plus privileged distillation, and
-	extbf{OPERA++} adds mining from a pool strictly harsher than the training mixture.
-
-Empirically, augmentation reduces relative degradation under shift from $+107\%$ to $+14\%$ on clinical
-forecasting and from $+1793\%$ to $+25\%$ on wearable-sensor forecasting while leaving clean error unchanged, and
-it transfers to observation-process \emph{families} that never appear in training. POSD adds a complementary
-gain where augmentation alone does not help: on climate forecasting it improves clean error from $0.5329$ to
-$0.5135$ and shifted error on every condition, and on sepsis prediction the complete configuration raises clean
-AUROC from $82.1$ to $85.6$. Parameter count and inference latency are unchanged throughout.
-
-\paragraph{Contributions.}
 \begin{itemize}
-\item \textbf{Observation-process shift.} We formalise observation-process shift as a distinct source of
-distribution shift for irregular time series, give a composable removal-only family of observation processes
-with validity constraints, and define a controlled protocol that re-observes held-out histories while preserving
-targets, together with a train/test split over process families that makes generalisation measurable
-(Sections~\ref{sec:problem} and \ref{sec:setup}).
-\item \textbf{Privileged observation self-distillation.} We introduce a training mechanism in which a richer
-observation of the same history supplies privileged task-level supervision to a student restricted to the
-deployment observation, and we state and verify the invariant that separates it from label leakage: teacher and
-student may differ only in the observation of the history (Section~\ref{sec:method}).
-\item \textbf{Empirical robustness and its boundaries.} Across forecasting and classification benchmarks we show
-that exposure to diverse observation processes substantially improves robustness, that privileged distillation
-provides a complementary gain concentrated on information-limited tasks, and that hard mining helps only when its
-candidate pool contains processes harsher than those augmentation already supplies (Section~\ref{sec:results}).
-\end{itemize}
+\item \textbf{Observation-process shift.}
+We identify observation-process shift as a distinct source of distribution shift in irregular time series, where the observations available to a model change while the underlying trajectory and prediction target remain fixed. We develop a controlled family of admissible observation processes and an evaluation protocol that measures generalisation across both seen and unseen process families (Sections~\ref{sec_family} and~\ref{sec:splits}).
 
-We use a query-based irregular encoder \cite{lim2026quite} as the experimental substrate because it consumes
-irregular observations natively. Nothing in the formulation depends on that choice, and we report results on a
-second backbone.
+\item \textbf{OPERA.}
+We introduce OPERA, a training framework that combines observation-process augmentation with privileged observation self-distillation. The framework exposes models to diverse observation processes while using richer views of the same history to provide task-level privileged supervision to the deployment-restricted model (Section~\ref{sec_method}).
+
+\item \textbf{Empirical study.}
+\textcolor{red}{[PLACEHOLDER.]}
+\end{itemize}

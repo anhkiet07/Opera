@@ -1,0 +1,33 @@
+run bench_ushcn_6mo_tmix_vanilla_s2 | device cuda:0 | params 6349377 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 128, "history": 24, "n_records": 100000000, "name": "ushcn", "patch_size": 1.5, "pred_window": 6, "stride": 1.5}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 2, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.83285 val_mse 1.21041 best 1.21041@0 (4.9s)
+epoch 001 loss 0.83364 val_mse 1.21061 best 1.21041@0 (4.1s)
+epoch 002 loss 0.83310 val_mse 1.21046 best 1.21041@0 (4.2s)
+epoch 003 loss 0.83127 val_mse 1.21039 best 1.21039@3 (3.9s)
+epoch 004 loss 0.83318 val_mse 1.21119 best 1.21039@3 (3.2s)
+epoch 005 loss 0.83050 val_mse 1.21048 best 1.21039@3 (3.4s)
+epoch 006 loss 0.83410 val_mse 1.21041 best 1.21039@3 (3.5s)
+epoch 007 loss 0.83431 val_mse 1.21049 best 1.21039@3 (3.0s)
+epoch 008 loss 0.83178 val_mse 1.21117 best 1.21039@3 (3.9s)
+epoch 009 loss 0.83178 val_mse 1.21142 best 1.21039@3 (4.2s)
+epoch 010 loss 0.83395 val_mse 1.21051 best 1.21039@3 (4.1s)
+epoch 011 loss 0.83390 val_mse 1.21041 best 1.21039@3 (4.0s)
+epoch 012 loss 0.83259 val_mse 1.21058 best 1.21039@3 (4.1s)
+epoch 013 loss 0.83211 val_mse 1.21041 best 1.21039@3 (4.1s)
+epoch 014 loss 0.83347 val_mse 1.21045 best 1.21039@3 (4.1s)
+early stop
+  [identity                                  ] MSE 0.81080  MAE 0.50410
+  [random_dropout:0.7                        ] MSE 0.81081  MAE 0.50410
+  [temporal_stride:3                         ] MSE 0.81081  MAE 0.50410
+  [variable_dropout:0.5                      ] MSE 0.81081  MAE 0.50410
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.81081  MAE 0.50410
+best {'val_mse': 1.2103948593139648, 'epoch': 3} -> results/raw/bench_ushcn_6mo_tmix_vanilla_s2/results.json
+summary {
+  "clean_mse": 0.8108035922050476,
+  "mean_shift_mse": 0.810807004570961,
+  "mean_degradation": 4.208622095655621e-06,
+  "worst_mse": 0.8108078837394714,
+  "worst_condition": "random_dropout:0.7",
+  "mean_unseen_mse": 0.810807004570961,
+  "mean_unseen_degradation": 4.208622095655621e-06
+}

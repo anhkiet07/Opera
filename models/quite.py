@@ -6,7 +6,7 @@ so that 'quite' / 'mean' / 'mtand' / 'add' / 'concat' / vanilla baselines are
 each a single self-contained module.
 
 Backbones (selected by `args.model`):
-    Patch family   : patchtst, patchmixer, tmix
+    Patch family   : patchtst, patchmixer, tmix, dlinear, segrnn, crossformer
     Variate family : itransformer, s_mamba
     Hybrid         : timexer
 """
@@ -26,9 +26,10 @@ from models.layers.transformer import (
 )
 from models.layers.attention import FullAttention, AttentionLayer
 from models.layers.mamba import Encoder as MambaEncoder, EncoderLayer as MambaEncoderLayer
+from models.layers.token_backbones import DLinearEncoder, SegRNNEncoder, CrossformerEncoder
 
 
-PATCH_MODELS = {"patchtst", "patchmixer", "tmix"}
+PATCH_MODELS = {"patchtst", "patchmixer", "tmix", "dlinear", "segrnn", "crossformer"}
 VARIATE_MODELS = {"itransformer", "s_mamba"}
 
 
@@ -163,6 +164,15 @@ class Model(nn.Module):
             # Unified TempBlock for both forecasting and classification (paper consistent).
             self.encoder_blocks = nn.ModuleList([TempBlock(args) for _ in range(args.nlayer)])
 
+        elif self.model == 'dlinear':
+            self.encoder = DLinearEncoder(args.npatch)
+
+        elif self.model == 'segrnn':
+            self.encoder = SegRNNEncoder(self.d_model, args.nlayer, args.dropout)
+
+        elif self.model == 'crossformer':
+            self.encoder = CrossformerEncoder(self.d_model, args.nhead, args.nlayer, args.dropout)
+
     # ================================================================
     # Embedding + backbone encoder → (B*N, M_eff, D)
     # ================================================================
@@ -200,6 +210,10 @@ class Model(nn.Module):
                 for blk in self.encoder_blocks:
                     patch_emb = blk(patch_emb)
                 patch_emb = patch_emb.reshape(B * N, M, self.d_model)
+            elif self.model in ('dlinear', 'segrnn'):
+                patch_emb = self.encoder(patch_emb)
+            elif self.model == 'crossformer':
+                patch_emb = self.encoder(patch_emb, B, N)
 
             return patch_emb, B, M, N
 

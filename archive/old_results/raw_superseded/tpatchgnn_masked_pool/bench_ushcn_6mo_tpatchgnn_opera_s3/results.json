@@ -1,0 +1,232 @@
+{
+  "config": {
+    "experiment": "E2_distillation",
+    "data": {
+      "name": "ushcn",
+      "history": 24,
+      "patch_size": 1.5,
+      "stride": 1.5,
+      "batch_size": 128,
+      "n_records": 100000000,
+      "pred_window": 6
+    },
+    "model": {
+      "backbone": "tpatchgnn",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "random_dropout:0.1",
+        "random_dropout:0.25",
+        "random_dropout:0.4",
+        "temporal_stride:2",
+        "burst:0.2",
+        "burst:0.3",
+        "variable_dropout:0.2",
+        "local_mask:0.3"
+      ],
+      "num_views": 2,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": true,
+      "teacher_type": "frozen",
+      "teacher_ckpt": "results/raw/bench_ushcn_6mo_tpatchgnn_vanilla_s3/model.pt",
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 3
+  },
+  "info": {
+    "name": "ushcn",
+    "input_dim": 5,
+    "history": 24,
+    "pred_window": 6,
+    "patch_size": 1.5,
+    "stride": 1.5,
+    "npatch": 16,
+    "maxlen": 0,
+    "batch_size": 128,
+    "n_records": 100000000,
+    "n_train_batches": 21,
+    "n_val_batches": 7,
+    "n_test_batches": 7
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.5222762227058411,
+      "mse_per_var": [
+        1.0590075254440308,
+        0.817130446434021,
+        0.2133292853832245,
+        0.2779902219772339,
+        0.24392352998256683
+      ],
+      "mae": 0.32379215955734253,
+      "mae_per_var": [
+        0.4408411979675293,
+        0.20853044092655182,
+        0.16145013272762299,
+        0.4202307164669037,
+        0.3879081904888153
+      ],
+      "mape": -0.5122520923614502,
+      "rmse": 0.7226868081720055,
+      "condition": "identity",
+      "n_series": 892,
+      "infer_ms_per_series": 0.11017424108736183
+    },
+    "random_dropout:0.7": {
+      "mse": 0.5571693181991577,
+      "mse_per_var": [
+        1.087281346321106,
+        0.8564999103546143,
+        0.23531875014305115,
+        0.3183511793613434,
+        0.288395494222641
+      ],
+      "mae": 0.3359365165233612,
+      "mae_per_var": [
+        0.4359205961227417,
+        0.20160140097141266,
+        0.17542707920074463,
+        0.44826602935791016,
+        0.41846752166748047
+      ],
+      "mape": -0.5203723907470703,
+      "rmse": 0.7464377523941014,
+      "condition": "random_dropout:0.7",
+      "n_series": 892,
+      "infer_ms_per_series": 0.12579466729955288
+    },
+    "temporal_stride:3": {
+      "mse": 0.5287113189697266,
+      "mse_per_var": [
+        1.0708073377609253,
+        0.833124577999115,
+        0.2142314314842224,
+        0.27861228585243225,
+        0.2467808872461319
+      ],
+      "mae": 0.3170924186706543,
+      "mae_per_var": [
+        0.4291670620441437,
+        0.19259309768676758,
+        0.1553749442100525,
+        0.4189547300338745,
+        0.38937222957611084
+      ],
+      "mape": -0.4706569314002991,
+      "rmse": 0.7271253805016894,
+      "condition": "temporal_stride:3",
+      "n_series": 892,
+      "infer_ms_per_series": 0.1358649121271655
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.6685746908187866,
+      "mse_per_var": [
+        1.0801795721054077,
+        0.8648234009742737,
+        0.2825741171836853,
+        0.5425785183906555,
+        0.5727179646492004
+      ],
+      "mae": 0.4170164465904236,
+      "mae_per_var": [
+        0.470597505569458,
+        0.23317170143127441,
+        0.22434483468532562,
+        0.576815664768219,
+        0.5801525115966797
+      ],
+      "mape": -0.6217002868652344,
+      "rmse": 0.8176641675032523,
+      "condition": "variable_dropout:0.5",
+      "n_series": 892,
+      "infer_ms_per_series": 0.11778973677767766
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.6107121706008911,
+      "mse_per_var": [
+        1.0796693563461304,
+        0.84964919090271,
+        0.245217427611351,
+        0.45553112030029297,
+        0.4234936535358429
+      ],
+      "mae": 0.37452203035354614,
+      "mae_per_var": [
+        0.4503365159034729,
+        0.2138199359178543,
+        0.19074997305870056,
+        0.5234665870666504,
+        0.4942370355129242
+      ],
+      "mape": -0.5437111854553223,
+      "rmse": 0.7814807551059022,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 892,
+      "infer_ms_per_series": 0.12241511066932849
+    }
+  },
+  "summary": {
+    "clean_mse": 0.5222762227058411,
+    "mean_shift_mse": 0.5912918746471405,
+    "mean_degradation": 0.13214396700607747,
+    "worst_mse": 0.6685746908187866,
+    "worst_condition": "variable_dropout:0.5",
+    "mean_unseen_mse": 0.5912918746471405,
+    "mean_unseen_degradation": 0.13214396700607747
+  },
+  "cost": {
+    "n_params": 186287,
+    "train_time_per_epoch_s": 6.892939102649689,
+    "total_train_time_s": 275.71756410598755,
+    "epochs_run": 40,
+    "peak_gpu_mem_mb": 2129.685546875,
+    "infer_ms_per_series": 0.11017424108736183
+  },
+  "best": {
+    "val_mse": 0.7430489659309387,
+    "epoch": 39
+  },
+  "run": {
+    "name": "bench_ushcn_6mo_tpatchgnn_opera_s3",
+    "seed": 3,
+    "config_path": "configs/ushcn_6mo_distillation.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E2_distillation",
+    "dataset": "ushcn"
+  }
+}

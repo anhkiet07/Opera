@@ -1,0 +1,186 @@
+{
+  "config": {
+    "experiment": "E0_baseline",
+    "data": {
+      "name": "P19",
+      "history": 24,
+      "patch_size": 3.75,
+      "stride": 3.75,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "patchtst",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "identity"
+      ],
+      "num_views": 1,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": false,
+      "teacher_type": "frozen",
+      "teacher_ckpt": null,
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 2
+  },
+  "info": {
+    "name": "P19",
+    "task": "classification",
+    "input_dim": 34,
+    "n_class": 2,
+    "d_static": 6,
+    "history": 60,
+    "pred_window": 0,
+    "patch_size": 3.75,
+    "stride": 3.75,
+    "npatch": 16,
+    "maxlen": 0,
+    "batch_size": 32,
+    "split_idx": 1,
+    "n_train": 31042,
+    "n_val": 3880,
+    "n_test": 3881,
+    "n_train_batches": 245,
+    "n_val_batches": 122,
+    "n_test_batches": 122
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.17195113003253937,
+      "ce": 0.17195113003253937,
+      "acc": 96.52151507343468,
+      "f1": 74.55298274585039,
+      "precision": 82.9509311001458,
+      "recall": 69.7997144122067,
+      "auroc": 82.33424372236875,
+      "auprc": 48.78286674754336,
+      "mae": 17.665756277631246,
+      "condition": "identity",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.16213900893657854
+    },
+    "random_dropout:0.7": {
+      "mse": 0.15342316031455994,
+      "ce": 0.15342316031455994,
+      "acc": 96.9595465086318,
+      "f1": 74.00258408494328,
+      "precision": 96.03574800446313,
+      "recall": 66.72255270591316,
+      "auroc": 81.38457077651196,
+      "auprc": 50.468235523999425,
+      "mae": 18.615429223488036,
+      "condition": "random_dropout:0.7",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.16187466594614464
+    },
+    "temporal_stride:3": {
+      "mse": 0.16724641621112823,
+      "ce": 0.16724641621112823,
+      "acc": 96.72764751352744,
+      "f1": 75.36999697676103,
+      "precision": 85.8741270527954,
+      "recall": 69.90758927736312,
+      "auroc": 82.2606643345742,
+      "auprc": 49.010115636184246,
+      "mae": 17.7393356654258,
+      "condition": "temporal_stride:3",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.16185377897966832
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.16042082011699677,
+      "ce": 0.16042082011699677,
+      "acc": 96.70188095851586,
+      "f1": 72.25863232055183,
+      "precision": 90.7615707144009,
+      "recall": 65.76111017577992,
+      "auroc": 80.5380960398077,
+      "auprc": 49.15323256459765,
+      "mae": 19.461903960192302,
+      "condition": "variable_dropout:0.5",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.1618790276362029
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.16439728438854218,
+      "ce": 0.16439728438854218,
+      "acc": 96.72764751352744,
+      "f1": 73.85576851162783,
+      "precision": 88.28421556530944,
+      "recall": 67.70332541419583,
+      "auroc": 80.99796721352364,
+      "auprc": 46.233410594212806,
+      "mae": 19.002032786476363,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 3881,
+      "infer_ms_per_series": 0.16202499067251966
+    }
+  },
+  "summary": {
+    "clean_mse": 0.17195113003253937,
+    "mean_shift_mse": 0.16137192025780678,
+    "mean_degradation": -0.061524514393889826,
+    "worst_mse": 0.16724641621112823,
+    "worst_condition": "temporal_stride:3",
+    "mean_unseen_mse": 0.16137192025780678,
+    "mean_unseen_degradation": -0.061524514393889826
+  },
+  "cost": {
+    "n_params": 108392,
+    "train_time_per_epoch_s": 4.361972236633301,
+    "total_train_time_s": 65.42958354949951,
+    "epochs_run": 15,
+    "peak_gpu_mem_mb": 1338.4794921875,
+    "infer_ms_per_series": 0.16213900893657854
+  },
+  "best": {
+    "val_mse": 0.16808147728443146,
+    "epoch": 3
+  },
+  "run": {
+    "name": "bench_P19_patchtst_vanilla_s2",
+    "seed": 2,
+    "config_path": "configs/P19_baseline.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E0_baseline",
+    "dataset": "P19"
+  }
+}

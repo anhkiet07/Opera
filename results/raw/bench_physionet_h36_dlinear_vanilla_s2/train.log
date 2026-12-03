@@ -1,0 +1,54 @@
+run bench_physionet_h36_dlinear_vanilla_s2 | device cuda:0 | params 51221 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 36, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "dlinear", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 2, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.03534 val_mse 0.01648 best 0.01648@0 (11.3s)
+epoch 001 loss 0.01472 val_mse 0.01509 best 0.01509@1 (11.0s)
+epoch 002 loss 0.01385 val_mse 0.01475 best 0.01475@2 (11.0s)
+epoch 003 loss 0.01365 val_mse 0.01386 best 0.01386@3 (11.1s)
+epoch 004 loss 0.01279 val_mse 0.01376 best 0.01376@4 (11.1s)
+epoch 005 loss 0.01256 val_mse 0.01345 best 0.01345@5 (11.0s)
+epoch 006 loss 0.01252 val_mse 0.01388 best 0.01345@5 (11.0s)
+epoch 007 loss 0.01211 val_mse 0.01303 best 0.01303@7 (11.0s)
+epoch 008 loss 0.01214 val_mse 0.01324 best 0.01303@7 (11.0s)
+epoch 009 loss 0.01224 val_mse 0.01341 best 0.01303@7 (11.0s)
+epoch 010 loss 0.01203 val_mse 0.01307 best 0.01303@7 (10.9s)
+epoch 011 loss 0.01202 val_mse 0.01305 best 0.01303@7 (11.2s)
+epoch 012 loss 0.01164 val_mse 0.01297 best 0.01297@12 (11.0s)
+epoch 013 loss 0.01181 val_mse 0.01310 best 0.01297@12 (11.1s)
+epoch 014 loss 0.01191 val_mse 0.01264 best 0.01264@14 (11.0s)
+epoch 015 loss 0.01254 val_mse 0.01332 best 0.01264@14 (11.0s)
+epoch 016 loss 0.01193 val_mse 0.01339 best 0.01264@14 (11.1s)
+epoch 017 loss 0.01191 val_mse 0.01272 best 0.01264@14 (11.0s)
+epoch 018 loss 0.01178 val_mse 0.01270 best 0.01264@14 (11.2s)
+epoch 019 loss 0.01179 val_mse 0.01260 best 0.01260@19 (11.0s)
+epoch 020 loss 0.01154 val_mse 0.01303 best 0.01260@19 (11.0s)
+epoch 021 loss 0.01183 val_mse 0.01275 best 0.01260@19 (11.0s)
+epoch 022 loss 0.01188 val_mse 0.01258 best 0.01258@22 (11.0s)
+epoch 023 loss 0.01141 val_mse 0.01279 best 0.01258@22 (11.0s)
+epoch 024 loss 0.01166 val_mse 0.01343 best 0.01258@22 (11.0s)
+epoch 025 loss 0.01130 val_mse 0.01241 best 0.01241@25 (11.0s)
+epoch 026 loss 0.01134 val_mse 0.01293 best 0.01241@25 (11.1s)
+epoch 027 loss 0.01165 val_mse 0.01266 best 0.01241@25 (11.0s)
+epoch 028 loss 0.01186 val_mse 0.01244 best 0.01241@25 (11.1s)
+epoch 029 loss 0.01138 val_mse 0.01264 best 0.01241@25 (11.0s)
+epoch 030 loss 0.01138 val_mse 0.01260 best 0.01241@25 (11.0s)
+epoch 031 loss 0.01134 val_mse 0.01252 best 0.01241@25 (11.1s)
+epoch 032 loss 0.01192 val_mse 0.01309 best 0.01241@25 (11.1s)
+epoch 033 loss 0.01175 val_mse 0.01277 best 0.01241@25 (11.0s)
+epoch 034 loss 0.01153 val_mse 0.01258 best 0.01241@25 (11.1s)
+epoch 035 loss 0.01184 val_mse 0.01264 best 0.01241@25 (11.0s)
+early stop
+  [identity                                  ] MSE 0.01161  MAE 0.05631
+  [random_dropout:0.7                        ] MSE 0.07519  MAE 0.17990
+  [temporal_stride:3                         ] MSE 0.04641  MAE 0.13384
+  [variable_dropout:0.5                      ] MSE 0.06909  MAE 0.15403
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.06360  MAE 0.16000
+best {'val_mse': 0.012409016489982605, 'epoch': 25} -> results/raw/bench_physionet_h36_dlinear_vanilla_s2/results.json
+summary {
+  "clean_mse": 0.011605359613895416,
+  "mean_shift_mse": 0.06357050780206919,
+  "mean_degradation": 4.477685303775893,
+  "worst_mse": 0.07519246637821198,
+  "worst_condition": "random_dropout:0.7",
+  "mean_unseen_mse": 0.06357050780206919,
+  "mean_unseen_degradation": 4.477685303775893
+}

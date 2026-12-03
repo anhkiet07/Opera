@@ -1,0 +1,38 @@
+run bench_physionet_h36_patchtst_vanilla_s1 | device cuda:0 | params 126913 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 36, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "patchtst", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.02034 val_mse 0.01265 best 0.01265@0 (56.1s)
+epoch 001 loss 0.01026 val_mse 0.01110 best 0.01110@1 (49.9s)
+epoch 002 loss 0.00932 val_mse 0.01132 best 0.01110@1 (44.0s)
+epoch 003 loss 0.00954 val_mse 0.01052 best 0.01052@3 (38.1s)
+epoch 004 loss 0.00918 val_mse 0.01007 best 0.01007@4 (56.0s)
+epoch 005 loss 0.00933 val_mse 0.01063 best 0.01007@4 (55.3s)
+epoch 006 loss 0.00933 val_mse 0.01153 best 0.01007@4 (54.8s)
+epoch 007 loss 0.00917 val_mse 0.00989 best 0.00989@7 (54.5s)
+epoch 008 loss 0.00904 val_mse 0.01129 best 0.00989@7 (52.2s)
+epoch 009 loss 0.00903 val_mse 0.00964 best 0.00964@9 (43.0s)
+epoch 010 loss 0.00882 val_mse 0.01060 best 0.00964@9 (43.1s)
+epoch 011 loss 0.00884 val_mse 0.01016 best 0.00964@9 (53.4s)
+epoch 012 loss 0.00917 val_mse 0.01218 best 0.00964@9 (54.1s)
+epoch 013 loss 0.00903 val_mse 0.01060 best 0.00964@9 (54.0s)
+epoch 014 loss 0.00885 val_mse 0.01126 best 0.00964@9 (55.5s)
+epoch 015 loss 0.00903 val_mse 0.01068 best 0.00964@9 (54.6s)
+epoch 016 loss 0.00914 val_mse 0.01026 best 0.00964@9 (54.6s)
+epoch 017 loss 0.00893 val_mse 0.01042 best 0.00964@9 (53.7s)
+epoch 018 loss 0.00914 val_mse 0.01141 best 0.00964@9 (54.5s)
+epoch 019 loss 0.00890 val_mse 0.00997 best 0.00964@9 (54.4s)
+early stop
+  [identity                                  ] MSE 0.00937  MAE 0.05015
+  [random_dropout:0.7                        ] MSE 0.06059  MAE 0.16252
+  [temporal_stride:3                         ] MSE 0.03565  MAE 0.11742
+  [variable_dropout:0.5                      ] MSE 0.06933  MAE 0.15169
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.05567  MAE 0.14775
+best {'val_mse': 0.009640571661293507, 'epoch': 9} -> results/raw/bench_physionet_h36_patchtst_vanilla_s1/results.json
+summary {
+  "clean_mse": 0.00937421340495348,
+  "mean_shift_mse": 0.05531171429902315,
+  "mean_degradation": 4.9004112568842935,
+  "worst_mse": 0.06933081150054932,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.05531171429902315,
+  "mean_unseen_degradation": 4.9004112568842935
+}

@@ -1,0 +1,45 @@
+run bench_PAM_grafiti_vanilla_s1 | device cuda:0 | params 182921 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "grafiti", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.56293 val_mse 1.14606 best 1.14606@0 (2.0s)
+epoch 001 loss 0.85924 val_mse 0.70318 best 0.70318@1 (1.1s)
+epoch 002 loss 0.63125 val_mse 0.63340 best 0.63340@2 (1.1s)
+epoch 003 loss 0.56414 val_mse 0.69451 best 0.63340@2 (1.1s)
+epoch 004 loss 0.50291 val_mse 0.61298 best 0.61298@4 (1.1s)
+epoch 005 loss 0.45334 val_mse 0.60996 best 0.60996@5 (1.1s)
+epoch 006 loss 0.44341 val_mse 0.46531 best 0.46531@6 (1.1s)
+epoch 007 loss 0.40153 val_mse 0.45830 best 0.45830@7 (1.1s)
+epoch 008 loss 0.38630 val_mse 0.45350 best 0.45350@8 (1.1s)
+epoch 009 loss 0.34269 val_mse 0.42741 best 0.42741@9 (1.1s)
+epoch 010 loss 0.33291 val_mse 0.41927 best 0.41927@10 (1.1s)
+epoch 011 loss 0.30516 val_mse 0.43283 best 0.41927@10 (1.1s)
+epoch 012 loss 0.28154 val_mse 0.41182 best 0.41182@12 (1.2s)
+epoch 013 loss 0.26559 val_mse 0.40745 best 0.40745@13 (1.2s)
+epoch 014 loss 0.23548 val_mse 0.39521 best 0.39521@14 (1.1s)
+epoch 015 loss 0.24118 val_mse 0.40270 best 0.39521@14 (1.1s)
+epoch 016 loss 0.21462 val_mse 0.36915 best 0.36915@16 (1.1s)
+epoch 017 loss 0.19966 val_mse 0.40017 best 0.36915@16 (1.1s)
+epoch 018 loss 0.20960 val_mse 0.47316 best 0.36915@16 (1.1s)
+epoch 019 loss 0.18305 val_mse 0.39502 best 0.36915@16 (1.1s)
+epoch 020 loss 0.18493 val_mse 0.39980 best 0.36915@16 (1.1s)
+epoch 021 loss 0.18094 val_mse 0.41278 best 0.36915@16 (1.2s)
+epoch 022 loss 0.16628 val_mse 0.40996 best 0.36915@16 (1.1s)
+epoch 023 loss 0.14794 val_mse 0.40325 best 0.36915@16 (1.1s)
+epoch 024 loss 0.14282 val_mse 0.41843 best 0.36915@16 (1.1s)
+epoch 025 loss 0.12091 val_mse 0.42661 best 0.36915@16 (1.1s)
+epoch 026 loss 0.12606 val_mse 0.43466 best 0.36915@16 (1.2s)
+early stop
+  [identity                                  ] CE 0.3157  acc 89.51  F1 90.66
+  [random_dropout:0.7                        ] CE 1.0297  acc 62.92  F1 67.17
+  [temporal_stride:3                         ] CE 0.4591  acc 84.83  F1 86.69
+  [variable_dropout:0.5                      ] CE 1.6156  acc 53.56  F1 57.14
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.2500  acc 65.54  F1 68.95
+best {'val_mse': 0.36915355920791626, 'epoch': 16} -> results/raw_cls/bench_PAM_grafiti_vanilla_s1/results.json
+summary {
+  "clean_mse": 0.3156517744064331,
+  "mean_shift_mse": 1.08858472853899,
+  "mean_degradation": 2.4486887665561756,
+  "worst_mse": 1.6155903339385986,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.08858472853899,
+  "mean_unseen_degradation": 2.4486887665561756
+}

@@ -1,46 +1,17 @@
-%% Related work in three distinctions (CLAUDE_paper.md section 17): what encoders assume about observations,
-%% why observation patterns are not scalar missingness, and how our privileged signal differs from ordinary KD.
-%% Included by sigconf.tex. Do not add a preamble here.
-
 \section{Related Work}
 
-\paragraph{Irregular time-series representation learning, and what it assumes about observations.}
-Interpolation-based methods map observations onto a regular grid before encoding \cite{shukla2019ipn};
-continuous-time methods evolve a latent state between observations
-\cite{rubanova2019latentode,debrouwer2019gruodebayes,kidger2020ncde}; set-based methods aggregate an unordered
-observation set with attention \cite{horn2020seft,shukla2021mtand}; graph-based methods model inter-variable
-structure \cite{zhang2022raindrop,zhang2024tpatchgnn}; query-based embeddings pool the observations of a variable
-or temporal patch into a fixed-size token so that standard backbones \cite{liu2024itransformer,nie2023patchtst}
-can be reused \cite{lim2026quite}. These designs differ in how faithfully they represent a given observation set,
-and all of them are trained and evaluated under a single observation process. We do not propose a new encoder; we
-ask how such an encoder behaves when that process changes, and how training can prepare it.
+\subsection{Irregular time-series representations and the shared-observation assumption.}
+Deep learning for irregular multivariate time series spans several architectural paradigms. Interpolation-based approaches address irregular sampling by mapping observations collected at non-uniform time intervals onto a regular time grid or a set of reference points \cite{shukla2019ipn}. Continuous-time models maintain latent states governed by differential equations \cite{rubanova2019latentode,debrouwer2019gruodebayes,kidger2020ncde}. The set and attention-based architectures treat the observations as unordered tuples of time, channel, and value \cite{horn2020seft,shukla2021mtand}.Graph-based models address asynchronous observations across variables by representing channels as nodes and propagating information along learned inter-channel dependencies \cite{zhang2022raindrop,zhang2024tpatchgnn}, and image-based methods sidestep irregular sampling by rendering each variable as a line plot, turning unaligned observations into an image that a pretrained vision backbone can process without imputation \cite{li2023vitst}. More recently, query-based tokenization aggregates irregular observations into discrete tokens, allowing standard multivariate backbones \cite{nie2023patchtst,liu2024itransformer} to consume irregular input directly \cite{lim2026quite}. These paradigms differ in how they represent the available observations, but are trained and evaluated in the same way, training and test splits are drawn from a single dataset and, therefore, share its observation process. Our work does not introduce another encoder architecture. It intervenes in the observation process seen during training and applies unchanged to any of the encoders above.
 
-\paragraph{Missingness mechanisms, and why a rate is not enough.}
-The statistical literature classifies missingness by its dependence on observed and unobserved values
-\cite{rubin1976missing}, and in clinical data the pattern of missingness is itself predictive
-\cite{lipton2016informative,che2018grud}. Learning work generally treats irregularity as a fixed property of a
-dataset and probes robustness, if at all, by varying a scalar missingness \emph{rate}. Our measurements show that
-this is not a sufficient description: processes that remove the same fraction of observations differ in error by
-up to $3.8\times$, and which structure matters depends on the sensing modality. We therefore treat the
-observation process as a structured object that can be sampled, constrained, searched over and shifted.
+\subsection{Evaluating robustness to missing observations.}
+When robustness to missing observations is assessed, it is measured at test time only and follows one of two protocols. The first is leave-sensors-out, introduced with Raindrop \cite{zhang2022raindrop} a fixed or random subset of variables is hidden in the validation and test sets while the training set is left unchanged \cite{zhang2022raindrop,li2023vitst,lee2025adaptive}. The second sweeps a scalar missingness rate by randomly dropping observations or time points \cite{lee2025adaptive,li2025mira}. Both protocols summarize the observation process by a single quantity, the fraction of variables or observations removed, and neither is used during training. Moreover, some public implementations of leave-sensors-out only zero out the values of removed variables and keep their observation indicators and timestamps. The model therefore still sees these variables as recorded, only at their mean value, instead of as missing. Such evaluations measure robustness to value imputation rather than to a change in the observation process. Our protocol instead re-observes each held-out history by element-wise removal, so that withheld observations are indistinguishable from observations that were never recorded, and it organizes the resulting processes along density, timing, and variable availability, with leave-sensors-out as a special case of variable dropout, separated into families seen and unseen during training.
 
-\paragraph{Robustness by exposure, robustness by constraint.}
-Randomising nuisance factors during training underpins sim-to-real transfer \cite{tobin2017domainrand} and
-time-series augmentation \cite{wen2021augmentation}; selecting difficult examples sharpens training
-\cite{shrivastava2016ohem}; and training against a constrained worst case is the basis of adversarial robustness
-\cite{madry2018towards}. Our views randomise or search over the measurement process rather than perturbing the
-signal, which keeps every perturbation physically meaningful: each candidate is a valid way the same trajectory
-could have been recorded. Invariant-risk formulations instead constrain the representation across environments
-\cite{arjovsky2019irm}. We deliberately impose no cross-view representation equality: objectives of that form
-need explicit anti-collapse machinery \cite{chen2020simclr,grill2020byol,bardes2022vicreg}, and the property we
-require is that different observations of one trajectory remain \emph{useful} for the task, not that they map to
-the same point.
+\subsection{Observation-process shift and robust training.}
+In clinical time series, missingness itself carries predictive signal \cite{lipton2016informative,che2018grud}. When and how often laboratory tests are ordered can predict outcomes better than their results \cite{agniel2018biases}, and irregular time-series models rely on the timing and structure of observations rather than on values alone \cite{moebus2025contimask}. Models that exploit this signal become exposed to changes in record-keeping. Domain adaptation under missingness shift shows that this setting reduces to covariate shift when missingness indicators are available \cite{zhou2023dams}, and later work extends it to data missing not at random \cite{stokes2025mnar}. These works consider static covariates rather than processes acting jointly on timestamps and channels, and they assume access to target-domain data, whereas we assume no access to the deployment process.
 
-\paragraph{Privileged information and distillation.}
-Side information available only during training defines the LUPI setting \cite{vapnik2015lupi}; distillation
-\cite{hinton2015distilling} is one way to realise it, and the two are formally connected
-\cite{lopezpaz2016unifying}. Our teacher is not a stronger model in the usual sense: it has the same capacity and
-objective as the student and differs only in receiving a richer observation of the same trajectory, which makes
-the setting self-distillation with an asymmetry in the observation rather than in the learner. Existing methods
-primarily improve the representation of the observations a model is given; we instead study the case where the
-observation process itself changes, and exploit richer training-time observations as privileged information.
+Without target data, a natural alternative is to train on synthetic variation \cite{tobin2017domainrand,wen2021augmentation} and to concentrate on high-error regimes \cite{shrivastava2016ohem,madry2018towards,sagawa2020dro,shi2022adversarial}. Close to our setting, ATENet \cite{lee2025adaptive} masks random time points of irregular series and enforces contrastive consistency between representations of the full and masked views, using masking as a regularizer under the benchmark's own observation process. Opera instead samples realizable observation processes to simulate deployment shift, and Opera++ can be read as a distributionally robust objective over a constrained set of them. Unlike representation-level constraints \cite{arjovsky2019irm,chen2020simclr,grill2020byol,bardes2022vicreg}, which require anti-collapse mechanisms and can over-constrain the model, Opera supervises predictions asymmetrically, from the richer view to the sparser one (Section~\ref{sec_distill}).
+
+\subsection{Privileged information and asymmetric self-distillation.}
+Learning using privileged information formalizes the use of auxiliary inputs available only during training \cite{vapnik2015lupi}, and knowledge distillation provides a natural mechanism for exploiting them \cite{hinton2015distilling,lopezpaz2016unifying}. Standard distillation transfers knowledge from a larger teacher, and generalized distillation from a teacher trained on privileged features that the student never sees. Self-distillation removes the capacity gap and shows that a student with the teacher's own architecture can match or exceed it \cite{furlanello2018born,zhang2019byot}. Opera combines the last two ideas. The teacher shares the student's architecture and task objective, and the privileged information is a richer observation of the same history rather than an extra feature or a larger model. Because both views are sub-samples of the same recording, this privileged signal requires no external annotations, auxiliary sensors, or additional data, and the teacher never sees a target or a future state denied to the student. The teacher and the richer view are used only during training and are discarded at inference.
+
+Teacher--student training on differently corrupted views is also common in semi-supervised learning. Mean Teacher \cite{tarvainen2017mean} and FixMatch \cite{sohn2020fixmatch} enforce agreement between predictions on weakly and strongly augmented inputs, and Noisy Student \cite{xie2020noisystudent} trains a noised student on labels from a clean teacher. Cross-modal and modality distillation transfer knowledge from a modality available at training time to a model that must work without it \cite{gupta2016cross,garcia2018modality}. These methods use augmentation or missing modalities to exploit unlabeled data or to compensate for an absent input stream. Opera targets a different failure. Its corruptions are realizable observation processes rather than generic perturbations, its supervised setting keeps ground-truth labels alongside the teacher, and its teacher signal reduces the variance of the training target on views too sparse to determine the label, so that the student is not pushed to fit noise through artificial missingness patterns.

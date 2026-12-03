@@ -1,102 +1,136 @@
-%% Experimental setup: datasets, backbones, the five evaluation conditions, metrics, protocol.
+%% Experiments: the two axes, the benchmark protocol, the datasets.
+%% Tables here are PLACEHOLDERS -- the grid is still being run. Every \todo marks something to replace.
 %% Included by sigconf.tex. Do not add a preamble here.
 
-\section{Experimental Setup}
+\section{Experiments}
 \label{sec:setup}
 
-\subsection{Datasets, tasks and backbones}
-We use five datasets spanning three sensing modalities and two tasks, giving seven task settings
-(Table~\ref{tab:datasets}). Preprocessing, splits and normalisation are the unmodified published pipelines:
-t-PatchGNN \cite{zhang2024tpatchgnn} for the forecasting benchmarks (PhysioNet from the 2012 challenge
-\cite{silva2012physionet}) and Raindrop \cite{zhang2022raindrop} for classification, including the
-minority-class upsampling of the binary tasks. USHCN appears at two horizons because horizon length changes how
-much a model must rely on its history.
+Our claim is about the observation process, not about an architecture, a task or a dataset. An experiment that
+supported it on one encoder, one task and one dataset would not distinguish a property of observation-process
+shift from a property of that particular setup. We therefore vary two things that the claim should be
+independent of, and hold the protocol fixed across both.
 
-Every setting is run with \emph{all three} backbones: iTransformer \cite{liu2024itransformer}, which mixes across
-variables; PatchTST \cite{nie2023patchtst}, which attends across time patches; and a temporal MLP mixer over
-patches. All three consume irregular observations through the same query-based embedding \cite{lim2026quite}, so
-the comparison isolates how the encoder mixes information rather than how it ingests irregularity. Crossing
-backbone with task matters here: a setup that used one architecture for forecasting and another for
-classification could not tell an architecture effect from a task effect.
+\paragraph{Axis 1: where the model sits.}
+Irregular observations reach a model in one of two ways, and we cover both.
+\begin{itemize}
+\item \textbf{A conventional time-series model with an irregularity-aware embedding.} A query-based embedding
+\cite{lim2026quite} pools the observations belonging to a variable or a temporal patch into a fixed-size token,
+after which a standard multivariate backbone consumes it unchanged. We run three such backbones, differing in
+what they mix over: variables, time patches, and time patches through an MLP. This is the plug-in regime, where
+irregularity is handled before the model and the model itself is ordinary.
+\item \textbf{A purpose-built irregular time-series model.} Architectures designed for irregular data directly,
+which interleave time, value and mask rather than pooling first. \todo{name the integrated model(s); tPatchGNN
+first, then one of GraFITi / HyperIMTS}
+\end{itemize}
+The two regimes make different assumptions about where irregularity is absorbed, so a mechanism that helps in
+both is acting on the observation process rather than on either design.
+
+\paragraph{Axis 2: what the model is asked to do.}
+We cover \textbf{forecasting} and \textbf{classification}. The distinction matters here more than usual: a
+forecaster must reconstruct the future trajectory of each variable, so losing a variable removes the only direct
+evidence about it, whereas a classifier pools the whole history into one decision and can compensate across
+channels. The two tasks therefore stress the dimensions of the observation process differently, and a mechanism
+that helps only one of them would be a task artefact.
+
+\paragraph{Coverage: datasets.}
+Across both axes we use \todo{N} datasets spanning \todo{k} sensing modalities --- clinical records, wearable and
+body sensors, and climate stations --- at several forecast horizons. Diversity is not decoration: the severity of
+observation-process shift varies by orders of magnitude across these settings, so a single dataset would
+license almost any conclusion.
+
+\subsection{Severity benchmark}
+\label{sec:sev-setup}
+To measure how robustness changes with the \emph{amount} of shift rather than at one operating point, we add a
+second benchmark of eight forecasting settings and three classification datasets
+(Table~\ref{tab:sevsettings}). The forecasting settings are Activity and PhysioNet at two
+history/horizon splits each, USHCN at six months, and three datasets in which the same physical process is
+recorded on very different schedules, namely continuous glucose monitoring (CGMacros \todo{cite CGMacros}),
+hourly and event-driven weather-station reports (NOAA ISD \cite{smith2011isd}) and intra-operative vital signs
+(VitalDB \cite{lee2022vitaldb}); the classification datasets are P12, P19 and PAM. Results are reported separately
+for two backbone types: five regular-grid backbones behind the query-based embedding (DLinear, iTransformer, PatchTST,
+SegRNN and a temporal MLP mixer, TMix), and six natively irregular architectures, GRU-D \cite{che2018grud}, GraFITi
+\cite{yalavarthy2024grafiti}, t-PatchGNN \cite{zhang2024tpatchgnn}, mTAND \cite{shukla2021mtand}, Warpformer and CRU,
+which consume timestamps and masks directly rather than through a query-based embedding. They are re-implementations
+trained with this benchmark's shared hyper-parameters, so their absolute errors are not comparable to the
+published tables; what is comparable is the contrast between the two arms \emph{within} a backbone, which share
+architecture, budget and seed. Table~\ref{tab:severity} averages over GRU-D, GraFITi and t-PatchGNN, selected by a rule
+on baseline quality only, not on OPERA's gain (Appendix~\ref{app:sev-selection}): each is within $1.14\times$ of the
+best vanilla clean error in every setting. Every reported cell has five paired seeds; all 74 forecasting cells are
+listed in Appendix~\ref{app:sev-grid}.
 
 \begin{table}[t]
-\caption{The seven task settings. Each is run with all three backbones, so the grid is 21 cells per arm.}
-\label{tab:datasets}
+\caption{The severity benchmark by task. Every setting is run with both backbone types, vanilla and OPERA, five
+seeds each. Forecasting is scored by MSE, P12 and P19 by AUROC, PAM by accuracy.}
+\label{tab:sevsettings}
 \small
-\begin{tabular}{llrrrl}
+\begin{tabular}{llr}
 \toprule
-setting & task & vars & samples & batch & metric \\
+dataset & target & vars \\
 \midrule
-PhysioNet 24h$\to$24h & forecast & 41 & 12{,}000 & 32 & MSE \\
-Activity 3000$\to$1000\,ms & forecast & 12 & 5{,}400 & 32 & MSE \\
-USHCN 24$\to$1 mo & forecast & 5 & 26{,}736 & 128 & MSE \\
-USHCN 24$\to$12 mo & forecast & 5 & 26{,}736 & 128 & MSE \\
-P12 mortality & classify (2) & 36 & 11{,}988 & 8 & AUROC \\
-P19 sepsis & classify (2) & 34 & 38{,}803 & 32 & AUROC \\
-PAM activity & classify (8) & 17 & 5{,}333 & 32 & accuracy \\
+\multicolumn{3}{l}{\textit{Forecasting (history $\to$ horizon)}} \\
+Activity & 1000 $\to$ 3000\,ms & 12 \\
+Activity & 2000 $\to$ 2000\,ms & 12 \\
+PhysioNet & 12 $\to$ 36\,h & 41 \\
+PhysioNet & 36 $\to$ 12\,h & 41 \\
+USHCN & 24 $\to$ 6\,mo & 5 \\
+CGMacros & 180 $\to$ 60\,min & 4 \\
+NOAA ISD & 24 $\to$ 6\,h & 5 \\
+VitalDB & 60 $\to$ 15\,min & 11 \\
+\midrule
+\multicolumn{3}{l}{\textit{Classification}} \\
+P12 & mortality (2 classes) & 36 \\
+P19 & sepsis (2 classes) & 34 \\
+PAM & activity (8 classes) & 17 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Batch size is a property of the setting, not of the arm or the backbone, so every configuration compared within a
-setting is trained at the same size. P12 uses $8$ because iTransformer's variate attention flattens all patches
-into one sequence there and exhausts an 8\,GB card at $16$; holding it at $8$ for every backbone keeps the
-comparison about architecture rather than memory.
+Each run is re-scored, from its saved checkpoint and without retraining, on a graded ladder along each of the
+three dimensions of Section~\ref{sec_family}: random dropout at $p\in\{0.1,\dots,0.7\}$, stride
+$k\in\{2,3\}$ and variable dropout at $p\in\{0.2,\dots,0.5\}$. The ladder contains the protocol conditions
+below, and a run is admitted only if its replayed protocol scores reproduce the stored ones, so the ladder is
+scored on byte-identical inputs. The first half of each ladder lies inside the training mixture and the second
+half outside it, so a single curve shows both regimes.
 
-\subsection{Five evaluation conditions}
+\subsection{Benchmark protocol}
 \label{sec:splits}
-Training and evaluation draw from \emph{disjoint} observation-process distributions. Each primary condition moves
-one dimension of Section~\ref{sec:family} well past what training covers, leaving the other two at the dataset's
-own setting, so an increase in error is attributable to that dimension.
+One protocol is used for every cell of both axes, so numbers differ only in the architecture, the task or the
+dataset.
 
-\textbf{Training pool} $P_{\mathrm{mix}}$ is deliberately mild and spans all three dimensions: random dropout at
-$p\in\{0.1,0.25,0.4\}$, stride $2$, burst at $p\in\{0.2,0.3\}$, variable dropout at $p=0.2$ and local masking at
-$p=0.3$.
+\textbf{Evaluation by re-observation.} For each condition we replace the \emph{history} of every held-out input
+by that observation process applied to it, and leave the prediction times, forecast targets and labels untouched
+(Section~\ref{sec_reobs}). The underlying trajectory and the supervision are therefore held fixed by
+construction, and one test set yields as many shifted conditions as there are processes. The pseudo-random draw
+is seeded independently of the run, so every architecture, arm and seed is scored on byte-identical shifted
+inputs and comparisons are paired at the level of individual inputs.
 
-\textbf{Evaluation} is the clean condition plus four shifts, applied by the protocol of Section~\ref{sec:reobs}:
-\emph{density}, random dropout at $0.7$; \emph{timing}, stride $3$; \emph{variables}, variable dropout at $0.5$;
-and \emph{composed}, stride $3$ together with variable-group dropout at $0.3$. Each severity lies outside the
-training pool, and variable-group removal belongs to a family the pool never contains at all, so the composed
-condition is unseen in family rather than only in severity. It is our generalisation test.
+\textbf{Conditions.} The clean condition is the dataset's own observation process. Four shifted conditions each
+move one dimension of Section~\ref{sec_family} past what training covers, plus one that moves two at once:
+\todo{PLACEHOLDER --- restate the four specs and severities once fixed: density, timing, variables, composed.}
+The training mixture is deliberately milder than every evaluation condition and spans all three dimensions, so
+no evaluation process is ever trained on.
 
-\textbf{Complete sweep.} The same protocol supports eleven further conditions, fifteen shifted processes in all:
-the remaining severities of each dimension, burst and long-gap timing, density-controlled sampling, and a second
-composition. We use the complete sweep only where a claim needs family-level resolution, namely the
-density-matched comparison and the seen-versus-unseen split.
-
-\textbf{Mining candidate pool.} OPERA++ mines from a pool strictly harsher than the training mixture: it adds
-severities and pairwise compositions beyond $P_{\mathrm{mix}}$ while remaining disjoint from the evaluation
-conditions, so no evaluation process is ever mined. The matched pool $\mathcal{P}=P_{\mathrm{mix}}$ is reported
-only as a control (Section~\ref{sec:mining-results}).
+\textbf{Arms.} \todo{PLACEHOLDER --- confirm the arm list.} Each architecture is trained without any mechanism
+(the baseline) and with OPERA, and the mining variant OPERA++ is reported where it was run. The teacher for the
+distillation term is the baseline checkpoint of the same cell, so OPERA requires no additional training run.
 
 \subsection{Metrics}
-Forecasting uses masked MSE and MAE over observed target entries, averaged per variable and then over variables
-with supervision. Binary classification uses AUROC and AUPRC; the eight-class task uses accuracy and macro F1.
-We summarise sensitivity by the relative degradation of a model with respect to its \emph{own} clean score,
+Forecasting uses masked MSE and MAE over observed target entries. Binary classification uses AUROC and AUPRC;
+the multi-class task uses accuracy and macro F1. We summarise sensitivity by the relative degradation of a model
+against its \emph{own} clean score,
 \begin{equation}
-\Delta_{4}=\frac{1}{4}\sum_{\Sobs\in\mathcal{E}}
+\Delta=\frac{1}{|\mathcal{E}|}\sum_{\Sobs\in\mathcal{E}}
 \frac{\mathrm{err}_{\Sobs}-\mathrm{err}_{\mathrm{clean}}}{\mathrm{err}_{\mathrm{clean}}},
 \label{eq:degradation}
 \end{equation}
-averaged over the four shifted conditions $\mathcal{E}$. For classification we take
-$\mathrm{err}=1-\mathrm{AUROC}$ (or $1-\mathrm{accuracy}$), so that $\Delta_4$ is computed on the metric used to
-judge the task and is lower-is-better for both tasks. Cross-entropy degradation can move in the opposite
-direction to AUROC and we do not use it.
+over the shifted conditions $\mathcal{E}$. For classification we take $\mathrm{err}=1-\mathrm{AUROC}$ (or
+$1-\mathrm{accuracy}$), so $\Delta$ is computed on the metric used to judge the task and is lower-is-better for
+both tasks; cross-entropy degradation can move opposite to AUROC and we do not use it.
 
-Three cautions govern how $\Delta_4$ is read. It is normalised by a model's own clean score, so a uniformly weaker
-model can post a flattering ratio; we therefore report clean and shifted absolute performance beside it
-throughout. Its \emph{magnitude} is not comparable across metric families, because forecasting error is unbounded
-above while a binary classifier can only degrade to chance, capping $\Delta_4$ at a value fixed by the metric; its
-\emph{sign} is comparable, since higher always means greater loss. And a model that has collapsed to chance cannot
-degrade at all, so a near-zero $\Delta_4$ must be checked against the clean column before it is read as
-robustness.
+Three cautions govern how $\Delta$ is read, and we observe them throughout. It is normalised by a model's own
+clean score, so a uniformly weaker model can post a flattering ratio; absolute clean and shifted performance is
+therefore reported beside it everywhere. Its magnitude is not comparable across metric families, since
+forecasting error is unbounded above while a classifier can only degrade to chance, which caps $\Delta$ at a
+value fixed by the metric; its sign is comparable. And a model that has collapsed to chance cannot degrade at
+all, so a near-zero $\Delta$ is checked against the clean column before it is read as robustness.
 
-\subsection{Protocol}
-All models use the query-based irregular embedding with hidden width 64, four heads and three layers, trained with
-Adam at $10^{-3}$, an epoch cap of 40, early-stopping patience 10 and a minimum of 15 epochs. Model selection is
-on the clean validation condition only, so no shifted data influences which checkpoint is kept. The
-re-observation draw is seeded independently of the run seed, so every backbone, arm and seed is scored on
-byte-identical shifted inputs. Runs execute sequentially on one 8\,GB GPU, and every run records its
-configuration, git commit, seed, checkpoint and metrics; all rows are aggregated into a single table from those
-records. \textbf{All reported numbers use a single seed} and are marked \prelim; the protocol calls for five
-paired seeds, and we regard nothing reported here as a statistical result. \todo{five paired seeds}

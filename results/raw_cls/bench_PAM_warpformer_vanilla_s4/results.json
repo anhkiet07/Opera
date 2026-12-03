@@ -1,0 +1,176 @@
+{
+  "config": {
+    "experiment": "E0_baseline",
+    "data": {
+      "name": "PAM",
+      "history": 24,
+      "patch_size": 10,
+      "stride": 10,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "warpformer",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "identity"
+      ],
+      "num_views": 1,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": false,
+      "teacher_type": "frozen",
+      "teacher_ckpt": null,
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 4
+  },
+  "info": {
+    "name": "PAM",
+    "task": "classification",
+    "input_dim": 17,
+    "n_class": 8,
+    "d_static": 0,
+    "history": 60,
+    "pred_window": 0,
+    "patch_size": 10.0,
+    "stride": 10.0,
+    "npatch": 6,
+    "maxlen": 0,
+    "batch_size": 32,
+    "split_idx": 1,
+    "n_train": 4266,
+    "n_val": 533,
+    "n_test": 534,
+    "n_train_batches": 133,
+    "n_val_batches": 17,
+    "n_test_batches": 17
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 1.0170466899871826,
+      "ce": 1.0170466899871826,
+      "acc": 65.54307116104869,
+      "f1": 66.7631471909943,
+      "precision": 68.4291595501273,
+      "recall": 68.76629094648149,
+      "mae": 33.2368528090057,
+      "condition": "identity",
+      "n_series": 534,
+      "infer_ms_per_series": 0.024582116344894808
+    },
+    "random_dropout:0.7": {
+      "mse": 1.25067937374115,
+      "ce": 1.25067937374115,
+      "acc": 52.62172284644194,
+      "f1": 52.24511084272928,
+      "precision": 60.167550820685534,
+      "recall": 56.3908899935827,
+      "mae": 47.75488915727072,
+      "condition": "random_dropout:0.7",
+      "n_series": 534,
+      "infer_ms_per_series": 0.024170018313975816
+    },
+    "temporal_stride:3": {
+      "mse": 1.1401616334915161,
+      "ce": 1.1401616334915161,
+      "acc": 59.925093632958806,
+      "f1": 61.72031438499689,
+      "precision": 66.35220404541248,
+      "recall": 62.955293896169096,
+      "mae": 38.27968561500311,
+      "condition": "temporal_stride:3",
+      "n_series": 534,
+      "infer_ms_per_series": 0.025216113315539412
+    },
+    "variable_dropout:0.5": {
+      "mse": 1.4712145328521729,
+      "ce": 1.4712145328521729,
+      "acc": 47.19101123595505,
+      "f1": 48.058619100417914,
+      "precision": 50.29076799083928,
+      "recall": 48.87687428821244,
+      "mae": 51.941380899582086,
+      "condition": "variable_dropout:0.5",
+      "n_series": 534,
+      "infer_ms_per_series": 0.025202272536602805
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 1.3107669353485107,
+      "ce": 1.3107669353485107,
+      "acc": 51.12359550561798,
+      "f1": 51.5883046800849,
+      "precision": 54.573723273828456,
+      "recall": 53.14003103588576,
+      "mae": 48.4116953199151,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 534,
+      "infer_ms_per_series": 0.024543719345264222
+    }
+  },
+  "summary": {
+    "clean_mse": 1.0170466899871826,
+    "mean_shift_mse": 1.2932056188583374,
+    "mean_degradation": 0.2715302370972124,
+    "worst_mse": 1.4712145328521729,
+    "worst_condition": "variable_dropout:0.5",
+    "mean_unseen_mse": 1.2932056188583374,
+    "mean_unseen_degradation": 0.2715302370972124
+  },
+  "cost": {
+    "n_params": 83464,
+    "train_time_per_epoch_s": 0.5058040618896484,
+    "total_train_time_s": 8.598669052124023,
+    "epochs_run": 17,
+    "peak_gpu_mem_mb": 108.91748046875,
+    "infer_ms_per_series": 0.024582116344894808
+  },
+  "best": {
+    "val_mse": 1.1205955743789673,
+    "epoch": 6
+  },
+  "run": {
+    "name": "bench_PAM_warpformer_vanilla_s4",
+    "seed": 4,
+    "config_path": "configs/PAM_baseline.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E0_baseline",
+    "dataset": "PAM"
+  }
+}

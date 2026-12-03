@@ -1,0 +1,50 @@
+run bench_physionet_h12_tmix_opera_s4 | device cuda:0 | params 149953 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 12, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw/bench_physionet_h12_tmix_vanilla_s4/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 4, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.06537 val_mse 0.02652 best 0.02652@0 (64.2s)
+epoch 001 loss 0.03574 val_mse 0.02543 best 0.02543@1 (62.6s)
+epoch 002 loss 0.03327 val_mse 0.02355 best 0.02355@2 (61.6s)
+epoch 003 loss 0.03278 val_mse 0.02354 best 0.02354@3 (61.2s)
+epoch 004 loss 0.03129 val_mse 0.02370 best 0.02354@3 (60.2s)
+epoch 005 loss 0.03239 val_mse 0.02482 best 0.02354@3 (60.2s)
+epoch 006 loss 0.03188 val_mse 0.02353 best 0.02353@6 (61.3s)
+epoch 007 loss 0.03135 val_mse 0.02306 best 0.02306@7 (59.8s)
+epoch 008 loss 0.03279 val_mse 0.02455 best 0.02306@7 (60.1s)
+epoch 009 loss 0.03069 val_mse 0.02237 best 0.02237@9 (59.9s)
+epoch 010 loss 0.03035 val_mse 0.02201 best 0.02201@10 (59.7s)
+epoch 011 loss 0.02995 val_mse 0.02105 best 0.02105@11 (59.8s)
+epoch 012 loss 0.03079 val_mse 0.02185 best 0.02105@11 (59.7s)
+epoch 013 loss 0.03054 val_mse 0.02102 best 0.02102@13 (60.0s)
+epoch 014 loss 0.03100 val_mse 0.02113 best 0.02102@13 (58.9s)
+epoch 015 loss 0.02978 val_mse 0.02160 best 0.02102@13 (59.5s)
+epoch 016 loss 0.02962 val_mse 0.02131 best 0.02102@13 (59.6s)
+epoch 017 loss 0.02948 val_mse 0.02063 best 0.02063@17 (60.2s)
+epoch 018 loss 0.02980 val_mse 0.02113 best 0.02063@17 (60.2s)
+epoch 019 loss 0.02940 val_mse 0.02067 best 0.02063@17 (60.0s)
+epoch 020 loss 0.02936 val_mse 0.02081 best 0.02063@17 (59.3s)
+epoch 021 loss 0.03021 val_mse 0.02045 best 0.02045@21 (59.0s)
+epoch 022 loss 0.02952 val_mse 0.02068 best 0.02045@21 (59.1s)
+epoch 023 loss 0.02886 val_mse 0.02078 best 0.02045@21 (60.0s)
+epoch 024 loss 0.02937 val_mse 0.02063 best 0.02045@21 (60.8s)
+epoch 025 loss 0.02867 val_mse 0.02134 best 0.02045@21 (60.8s)
+epoch 026 loss 0.02899 val_mse 0.02053 best 0.02045@21 (59.9s)
+epoch 027 loss 0.02900 val_mse 0.02060 best 0.02045@21 (60.2s)
+epoch 028 loss 0.02856 val_mse 0.02070 best 0.02045@21 (60.1s)
+epoch 029 loss 0.02889 val_mse 0.02085 best 0.02045@21 (55.9s)
+epoch 030 loss 0.02934 val_mse 0.02076 best 0.02045@21 (39.6s)
+epoch 031 loss 0.02967 val_mse 0.02074 best 0.02045@21 (32.7s)
+early stop
+  [identity                                  ] MSE 0.01866  MAE 0.08379
+  [random_dropout:0.7                        ] MSE 0.04176  MAE 0.12496
+  [temporal_stride:3                         ] MSE 0.01985  MAE 0.08713
+  [variable_dropout:0.5                      ] MSE 0.06035  MAE 0.15502
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.03688  MAE 0.11784
+best {'val_mse': 0.020451247692108154, 'epoch': 21} -> results/raw/bench_physionet_h12_tmix_opera_s4/results.json
+summary {
+  "clean_mse": 0.018664415925741196,
+  "mean_shift_mse": 0.039709463249891996,
+  "mean_degradation": 1.1275492042119752,
+  "worst_mse": 0.06034735217690468,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.039709463249891996,
+  "mean_unseen_degradation": 1.1275492042119752
+}

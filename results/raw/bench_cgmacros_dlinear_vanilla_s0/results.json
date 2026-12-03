@@ -1,0 +1,215 @@
+{
+  "config": {
+    "experiment": "E0_baseline",
+    "data": {
+      "name": "cgmacros",
+      "history": 180,
+      "patch_size": 45,
+      "stride": 45,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "pred_window": 60
+    },
+    "model": {
+      "backbone": "dlinear",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "identity"
+      ],
+      "num_views": 1,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": false,
+      "teacher_type": "frozen",
+      "teacher_ckpt": null,
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 0
+  },
+  "info": {
+    "name": "cgmacros",
+    "input_dim": 4,
+    "history": 180.0,
+    "pred_window": 60.0,
+    "patch_size": 45.0,
+    "stride": 45.0,
+    "npatch": 4,
+    "maxlen": 0,
+    "batch_size": 32,
+    "n_records": 100000000,
+    "n_train_batches": 212,
+    "n_val_batches": 71,
+    "n_test_batches": 75
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.004399823024868965,
+      "mse_per_var": [
+        0.0038825313095003366,
+        0.003013706998899579,
+        0.004295363090932369,
+        0.006407689768821001
+      ],
+      "mae": 0.042118992656469345,
+      "mae_per_var": [
+        0.038463328033685684,
+        0.03519827499985695,
+        0.045125775039196014,
+        0.049688585102558136
+      ],
+      "mape": 0.2085408866405487,
+      "rmse": 0.06633116179345093,
+      "condition": "identity",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.039518452847367894
+    },
+    "random_dropout:0.7": {
+      "mse": 0.04233451187610626,
+      "mse_per_var": [
+        0.06201369687914848,
+        0.0329144112765789,
+        0.06066621467471123,
+        0.013743726536631584
+      ],
+      "mae": 0.16514408588409424,
+      "mae_per_var": [
+        0.21534967422485352,
+        0.14741773903369904,
+        0.2210111767053604,
+        0.07679779827594757
+      ],
+      "mape": 0.6222918033599854,
+      "rmse": 0.20575352214751091,
+      "condition": "random_dropout:0.7",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.0378076424911799
+    },
+    "temporal_stride:3": {
+      "mse": 0.044567935168743134,
+      "mse_per_var": [
+        0.0631139874458313,
+        0.036560140550136566,
+        0.06357962638139725,
+        0.015018000267446041
+      ],
+      "mae": 0.1735653281211853,
+      "mae_per_var": [
+        0.21784017980098724,
+        0.1640344113111496,
+        0.22744672000408173,
+        0.08494000881910324
+      ],
+      "mape": 0.6699221134185791,
+      "rmse": 0.21111119148151083,
+      "condition": "temporal_stride:3",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.03788701563587452
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.03147723898291588,
+      "mse_per_var": [
+        0.04408394172787666,
+        0.024040285497903824,
+        0.045738521963357925,
+        0.0120462104678154
+      ],
+      "mae": 0.12052078545093536,
+      "mae_per_var": [
+        0.14699818193912506,
+        0.10628122836351395,
+        0.15568821132183075,
+        0.07311553508043289
+      ],
+      "mape": 0.49864956736564636,
+      "rmse": 0.17741826000419428,
+      "condition": "variable_dropout:0.5",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.038145377216155636
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.04972704499959946,
+      "mse_per_var": [
+        0.07007454335689545,
+        0.03897840529680252,
+        0.0736696720123291,
+        0.016185563057661057
+      ],
+      "mae": 0.18430417776107788,
+      "mae_per_var": [
+        0.23130574822425842,
+        0.16980533301830292,
+        0.24606022238731384,
+        0.09004541486501694
+      ],
+      "mape": 0.7160887718200684,
+      "rmse": 0.222995616547948,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.037572813652290656
+    }
+  },
+  "summary": {
+    "clean_mse": 0.004399823024868965,
+    "mean_shift_mse": 0.04202668275684118,
+    "mean_degradation": 8.551903001392382,
+    "worst_mse": 0.04972704499959946,
+    "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+    "mean_unseen_mse": 0.04202668275684118,
+    "mean_unseen_degradation": 8.551903001392382
+  },
+  "cost": {
+    "n_params": 51049,
+    "train_time_per_epoch_s": 2.637332171201706,
+    "total_train_time_s": 105.49328684806824,
+    "epochs_run": 40,
+    "peak_gpu_mem_mb": 69.623046875,
+    "infer_ms_per_series": 0.039518452847367894
+  },
+  "best": {
+    "val_mse": 0.0047570206224918365,
+    "epoch": 35
+  },
+  "run": {
+    "name": "bench_cgmacros_dlinear_vanilla_s0",
+    "seed": 0,
+    "config_path": "configs/cgmacros_baseline.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E0_baseline",
+    "dataset": "cgmacros"
+  }
+}

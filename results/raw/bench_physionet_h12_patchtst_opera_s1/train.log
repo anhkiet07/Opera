@@ -1,0 +1,55 @@
+run bench_physionet_h12_patchtst_opera_s1 | device cuda:0 | params 126657 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 12, "n_records": 100000000, "name": "physionet", "patch_size": 6, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw/bench_physionet_h12_patchtst_vanilla_s1/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "patchtst", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.04440 val_mse 0.02610 best 0.02610@0 (63.1s)
+epoch 001 loss 0.03274 val_mse 0.02367 best 0.02367@1 (63.3s)
+epoch 002 loss 0.03228 val_mse 0.02282 best 0.02282@2 (63.0s)
+epoch 003 loss 0.03119 val_mse 0.02316 best 0.02282@2 (62.1s)
+epoch 004 loss 0.03093 val_mse 0.02175 best 0.02175@4 (62.1s)
+epoch 005 loss 0.03085 val_mse 0.02111 best 0.02111@5 (64.0s)
+epoch 006 loss 0.03018 val_mse 0.02144 best 0.02111@5 (64.3s)
+epoch 007 loss 0.02910 val_mse 0.02104 best 0.02104@7 (63.7s)
+epoch 008 loss 0.02971 val_mse 0.02112 best 0.02104@7 (62.9s)
+epoch 009 loss 0.03000 val_mse 0.02083 best 0.02083@9 (56.8s)
+epoch 010 loss 0.02942 val_mse 0.02082 best 0.02082@10 (49.5s)
+epoch 011 loss 0.02989 val_mse 0.02107 best 0.02082@10 (49.7s)
+epoch 012 loss 0.02968 val_mse 0.02164 best 0.02082@10 (62.9s)
+epoch 013 loss 0.02927 val_mse 0.02073 best 0.02073@13 (64.0s)
+epoch 014 loss 0.02905 val_mse 0.02108 best 0.02073@13 (61.6s)
+epoch 015 loss 0.02928 val_mse 0.02252 best 0.02073@13 (62.6s)
+epoch 016 loss 0.02987 val_mse 0.02226 best 0.02073@13 (62.2s)
+epoch 017 loss 0.02918 val_mse 0.02075 best 0.02073@13 (62.9s)
+epoch 018 loss 0.02795 val_mse 0.02674 best 0.02073@13 (62.8s)
+epoch 019 loss 0.02963 val_mse 0.02100 best 0.02073@13 (63.1s)
+epoch 020 loss 0.02875 val_mse 0.02069 best 0.02069@20 (64.2s)
+epoch 021 loss 0.02831 val_mse 0.02096 best 0.02069@20 (64.0s)
+epoch 022 loss 0.02888 val_mse 0.02020 best 0.02020@22 (63.0s)
+epoch 023 loss 0.02917 val_mse 0.02033 best 0.02020@22 (63.7s)
+epoch 024 loss 0.02781 val_mse 0.02042 best 0.02020@22 (63.7s)
+epoch 025 loss 0.02803 val_mse 0.02077 best 0.02020@22 (57.0s)
+epoch 026 loss 0.02861 val_mse 0.02017 best 0.02017@26 (45.4s)
+epoch 027 loss 0.02788 val_mse 0.02021 best 0.02017@26 (49.9s)
+epoch 028 loss 0.02781 val_mse 0.02065 best 0.02017@26 (62.9s)
+epoch 029 loss 0.02849 val_mse 0.02057 best 0.02017@26 (61.4s)
+epoch 030 loss 0.02763 val_mse 0.02081 best 0.02017@26 (62.2s)
+epoch 031 loss 0.02769 val_mse 0.02026 best 0.02017@26 (61.3s)
+epoch 032 loss 0.02896 val_mse 0.02061 best 0.02017@26 (62.5s)
+epoch 033 loss 0.02761 val_mse 0.02021 best 0.02017@26 (60.8s)
+epoch 034 loss 0.02790 val_mse 0.02033 best 0.02017@26 (61.5s)
+epoch 035 loss 0.02678 val_mse 0.02042 best 0.02017@26 (60.8s)
+epoch 036 loss 0.02764 val_mse 0.02023 best 0.02017@26 (60.8s)
+early stop
+  [identity                                  ] MSE 0.01834  MAE 0.07694
+  [random_dropout:0.7                        ] MSE 0.04340  MAE 0.12339
+  [temporal_stride:3                         ] MSE 0.01987  MAE 0.08289
+  [variable_dropout:0.5                      ] MSE 0.06611  MAE 0.15787
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.03954  MAE 0.11753
+best {'val_mse': 0.020167618989944458, 'epoch': 26} -> results/raw/bench_physionet_h12_patchtst_opera_s1/results.json
+summary {
+  "clean_mse": 0.018338924273848534,
+  "mean_shift_mse": 0.04223121935501695,
+  "mean_degradation": 1.3028187872087478,
+  "worst_mse": 0.06611238420009613,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.04223121935501695,
+  "mean_unseen_degradation": 1.3028187872087478
+}

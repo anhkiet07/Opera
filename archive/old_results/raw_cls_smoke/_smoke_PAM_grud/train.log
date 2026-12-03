@@ -1,0 +1,18 @@
+run _smoke_PAM_grud | device cuda:0 | params 25355 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "grud", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 0, "training": {"epochs": 1, "lr": 0.001, "min_epochs": 1, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.38256 val_mse 0.85991 best 0.85991@0 (4.6s)
+  [identity                                  ] CE 0.8389  acc 73.78  F1 73.90
+  [random_dropout:0.7                        ] CE 0.8661  acc 73.41  F1 73.94
+  [temporal_stride:3                         ] CE 0.8521  acc 74.16  F1 74.48
+  [variable_dropout:0.5                      ] CE 1.3558  acc 53.75  F1 54.62
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.1201  acc 64.04  F1 65.05
+best {'val_mse': 0.8599138259887695, 'epoch': 0} -> results/raw_cls/_smoke/_smoke_PAM_grud/results.json
+summary {
+  "clean_mse": 0.8389312028884888,
+  "mean_shift_mse": 1.0485080182552338,
+  "mean_degradation": 0.24981406657084618,
+  "worst_mse": 1.3558082580566406,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.0485080182552338,
+  "mean_unseen_degradation": 0.24981406657084618
+}

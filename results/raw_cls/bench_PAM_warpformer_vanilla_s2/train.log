@@ -1,0 +1,33 @@
+run bench_PAM_warpformer_vanilla_s2 | device cuda:0 | params 83464 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 2, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.79647 val_mse 1.66360 best 1.66360@0 (0.8s)
+epoch 001 loss 1.52642 val_mse 1.55148 best 1.55148@1 (0.5s)
+epoch 002 loss 1.40833 val_mse 1.32088 best 1.32088@2 (0.5s)
+epoch 003 loss 1.27566 val_mse 1.26572 best 1.26572@3 (0.5s)
+epoch 004 loss 1.19413 val_mse 1.15076 best 1.15076@4 (0.5s)
+epoch 005 loss 1.12708 val_mse 1.15349 best 1.15076@4 (0.5s)
+epoch 006 loss 1.08875 val_mse 1.21477 best 1.15076@4 (0.5s)
+epoch 007 loss 1.18508 val_mse 1.27801 best 1.15076@4 (0.5s)
+epoch 008 loss 1.21882 val_mse 1.33743 best 1.15076@4 (0.5s)
+epoch 009 loss 1.31442 val_mse 1.26512 best 1.15076@4 (0.5s)
+epoch 010 loss 1.27945 val_mse 1.28124 best 1.15076@4 (0.5s)
+epoch 011 loss 1.24770 val_mse 1.20780 best 1.15076@4 (0.5s)
+epoch 012 loss 1.21575 val_mse 1.23972 best 1.15076@4 (0.5s)
+epoch 013 loss 1.20824 val_mse 1.17616 best 1.15076@4 (0.5s)
+epoch 014 loss 1.16964 val_mse 1.19778 best 1.15076@4 (0.5s)
+early stop
+  [identity                                  ] CE 1.0815  acc 61.80  F1 62.72
+  [random_dropout:0.7                        ] CE 1.3310  acc 48.69  F1 49.90
+  [temporal_stride:3                         ] CE 1.1440  acc 59.36  F1 61.03
+  [variable_dropout:0.5                      ] CE 1.4922  acc 46.82  F1 47.35
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.3992  acc 49.63  F1 51.83
+best {'val_mse': 1.150761604309082, 'epoch': 4} -> results/raw_cls/bench_PAM_warpformer_vanilla_s2/results.json
+summary {
+  "clean_mse": 1.08148193359375,
+  "mean_shift_mse": 1.3416061103343964,
+  "mean_degradation": 0.240525679311403,
+  "worst_mse": 1.49224853515625,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.3416061103343964,
+  "mean_unseen_degradation": 0.240525679311403
+}

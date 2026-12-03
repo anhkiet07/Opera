@@ -1,0 +1,222 @@
+{
+  "config": {
+    "experiment": "E2_distillation",
+    "data": {
+      "name": "cgmacros",
+      "history": 180,
+      "patch_size": 45,
+      "stride": 45,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "pred_window": 60
+    },
+    "model": {
+      "backbone": "dlinear",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "random_dropout:0.1",
+        "random_dropout:0.25",
+        "random_dropout:0.4",
+        "temporal_stride:2",
+        "burst:0.2",
+        "burst:0.3",
+        "variable_dropout:0.2",
+        "local_mask:0.3"
+      ],
+      "num_views": 2,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": true,
+      "teacher_type": "frozen",
+      "teacher_ckpt": "results/raw/bench_cgmacros_dlinear_vanilla_s1/model.pt",
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 1
+  },
+  "info": {
+    "name": "cgmacros",
+    "input_dim": 4,
+    "history": 180.0,
+    "pred_window": 60.0,
+    "patch_size": 45.0,
+    "stride": 45.0,
+    "npatch": 4,
+    "maxlen": 0,
+    "batch_size": 32,
+    "n_records": 100000000,
+    "n_train_batches": 212,
+    "n_val_batches": 71,
+    "n_test_batches": 75
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.004769840277731419,
+      "mse_per_var": [
+        0.0042524635791778564,
+        0.003212244249880314,
+        0.004840764217078686,
+        0.0067738876678049564
+      ],
+      "mae": 0.04541010409593582,
+      "mae_per_var": [
+        0.04101770371198654,
+        0.03685436397790909,
+        0.04873638227581978,
+        0.05503196641802788
+      ],
+      "mape": 0.2366776466369629,
+      "rmse": 0.06906403027431442,
+      "condition": "identity",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.03694819885534704
+    },
+    "random_dropout:0.7": {
+      "mse": 0.012790513224899769,
+      "mse_per_var": [
+        0.014732240699231625,
+        0.012601709924638271,
+        0.01605702005326748,
+        0.0077710822224617004
+      ],
+      "mae": 0.0811312347650528,
+      "mae_per_var": [
+        0.09240254759788513,
+        0.07963424175977707,
+        0.09905678778886795,
+        0.05343135446310043
+      ],
+      "mape": 0.32976433634757996,
+      "rmse": 0.11309515119977412,
+      "condition": "random_dropout:0.7",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.03612106288142505
+    },
+    "temporal_stride:3": {
+      "mse": 0.011850278824567795,
+      "mse_per_var": [
+        0.014293723739683628,
+        0.011009059846401215,
+        0.014437487348914146,
+        0.00766084436327219
+      ],
+      "mae": 0.07844579219818115,
+      "mae_per_var": [
+        0.09261763840913773,
+        0.07644052803516388,
+        0.09416687488555908,
+        0.05055814981460571
+      ],
+      "mape": 0.31059396266937256,
+      "rmse": 0.10885898596150799,
+      "condition": "temporal_stride:3",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.03540750229922063
+    },
+    "variable_dropout:0.5": {
+      "mse": 0.011693742126226425,
+      "mse_per_var": [
+        0.012150353752076626,
+        0.011692685075104237,
+        0.012426098808646202,
+        0.010505830869078636
+      ],
+      "mae": 0.07309019565582275,
+      "mae_per_var": [
+        0.06649269163608551,
+        0.06822393089532852,
+        0.07921890169382095,
+        0.07842523604631424
+      ],
+      "mape": 0.37948691844940186,
+      "rmse": 0.1081376073631483,
+      "condition": "variable_dropout:0.5",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.03560374143082744
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.013770055025815964,
+      "mse_per_var": [
+        0.016054946929216385,
+        0.01303080189973116,
+        0.01668708212673664,
+        0.009307388216257095
+      ],
+      "mae": 0.0847603976726532,
+      "mae_per_var": [
+        0.09327560663223267,
+        0.0818975418806076,
+        0.10077941417694092,
+        0.0630890354514122
+      ],
+      "mape": 0.364889532327652,
+      "rmse": 0.11734587775382638,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 2391,
+      "infer_ms_per_series": 0.036283498626032515
+    }
+  },
+  "summary": {
+    "clean_mse": 0.004769840277731419,
+    "mean_shift_mse": 0.012526147300377488,
+    "mean_degradation": 1.6261146225078722,
+    "worst_mse": 0.013770055025815964,
+    "worst_condition": "temporal_stride:3+variable_group_dropout:0.3",
+    "mean_unseen_mse": 0.012526147300377488,
+    "mean_unseen_degradation": 1.6261146225078722
+  },
+  "cost": {
+    "n_params": 51049,
+    "train_time_per_epoch_s": 3.9870276629924772,
+    "total_train_time_s": 159.4811065196991,
+    "epochs_run": 40,
+    "peak_gpu_mem_mb": 128.98779296875,
+    "infer_ms_per_series": 0.03694819885534704
+  },
+  "best": {
+    "val_mse": 0.005182457156479359,
+    "epoch": 35
+  },
+  "run": {
+    "name": "bench_cgmacros_dlinear_opera_s1",
+    "seed": 1,
+    "config_path": "configs/cgmacros_distillation.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E2_distillation",
+    "dataset": "cgmacros"
+  }
+}

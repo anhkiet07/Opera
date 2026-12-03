@@ -1,0 +1,203 @@
+%% Results, part 1: does observation-process shift matter, and does diverse exposure fix it.
+%% One subsection per scientific question (CLAUDE_paper.md section 11).
+%% Included by sigconf.tex. Do not add a preamble here.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Observation-process shift is a substantial source of distribution shift}
+\label{sec:q-shift}
+
+\textbf{Claim.} Changing only the observation process changes performance by an amount that ranges from
+negligible to more than an order of magnitude, depending on the task.
+
+\textbf{Evidence.} Table~\ref{tab:main} reports every setting under its own observation process and under the 15
+shifted re-observation conditions, for a model trained without any of our mechanisms and for the complete
+configuration.
+On the baseline, mean degradation runs from $+1.9\%$ on one-month climate forecasting to $+1793\%$ on
+wearable-sensor forecasting, and the worst single condition is far more severe still: Activity rises from
+$0.00263$ to $0.08547$ and PAM falls from $88.0$ to $53.9$ accuracy. The four settings at the bottom of the table
+move by a few percent.
+
+\textbf{Interpretation.} A single protocol that fixes the observation process therefore reports a number that can
+be off by an order of magnitude for the deployment the model is destined for, and it cannot indicate which case a
+new dataset is. The spread across settings is large, and it varies in a way consistent with differences in how
+much predictive information the observed history carries: a five-variable climate series forecast one month ahead
+is dominated by seasonal structure that survives heavy removal, whereas millisecond-resolution body-sensor
+dynamics are not recoverable once the sampling rate drops. Extending the same climate dataset from a one-month to
+a twelve-month horizon, which forces the model to rely more on its history, roughly doubles its sensitivity
+($+1.9\%\rightarrow+3.7\%$). We report this as a consistent pattern rather than a quantified relationship: we do
+not measure the predictive information of a history directly, and seven settings at one seed cannot establish a
+trend.
+
+\begin{table*}[t]
+\caption{Observation-process shift and the effect of the complete method, across all seven settings\prelim.
+Clean is the dataset's own observation process; mean and worst are over the 15 shifted conditions of
+Section~\ref{sec:splits}; $\Delta$ is Eq.~\ref{eq:degradation} on the primary metric. MSE is lower-better,
+AUROC and accuracy higher-better. Rows are ordered by baseline $\Delta$. Bold marks the better of the two
+configurations on each absolute column.}
+\label{tab:main}
+\small
+\begin{tabular}{llrrrrcrrrr}
+\toprule
+ &  & \multicolumn{4}{c}{no mechanism} & & \multicolumn{4}{c}{OPERA (complete)} \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-11}
+setting & metric & clean & mean shift & worst & $\Delta$ & & clean & mean shift & worst & $\Delta$ \\
+\midrule
+Activity     & MSE   & \textbf{0.00263} & 0.04983 & 0.08547 & $+1793\%$ & & 0.00286 & \textbf{0.00358} & \textbf{0.00549} & $+25.2\%$ \\
+PhysioNet    & MSE   & \textbf{0.00549} & 0.01137 & 0.02134 & $+107.1\%$ & & 0.00559 & \textbf{0.00632} & \textbf{0.00741} & $+13.1\%$ \\
+PAM          & acc.  & \textbf{88.01} & 78.48 & 53.93 & $+79.6\%$ & & 87.27 & \textbf{81.56} & \textbf{64.98} & $+44.8\%$ \\
+P12          & AUROC & \textbf{83.53} & 81.65 & 77.98 & $+11.4\%$ & & 83.30 & \textbf{82.09} & \textbf{78.39} & $+7.2\%$ \\
+P19          & AUROC & 82.13 & 80.37 & 74.63 & $+9.9\%$ & & \textbf{85.59} & \textbf{84.38} & \textbf{80.25} & $+8.4\%$ \\
+USHCN-12mo   & MSE   & 0.52020 & 0.53920 & 0.55338 & $+3.7\%$ & & \textbf{0.51686} & \textbf{0.53031} & \textbf{0.54260} & $+2.6\%$ \\
+USHCN-1mo    & MSE   & 0.53787 & 0.54808 & 0.56933 & $+1.9\%$ & & \textbf{0.52107} & \textbf{0.52871} & \textbf{0.54584} & $+1.5\%$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Observation density does not explain the degradation.}
+Table~\ref{tab:density} holds the number of removed observations approximately fixed at half and varies only which
+observations disappear. The four processes are not interchangeable. On PhysioNet the resulting errors span
+$2.9\times$, on Activity $2.9\times$, and on PAM the classification error spans $3.8\times$; a model can lose half
+its observations at little cost when the loss is spread uniformly in time, and at large cost when the same
+proportion is removed by variable. These controlled comparisons show that density alone does not explain the
+observed degradation, and that a scalar corruption level is not a sufficient description of an observation process.
+
+\begin{table}[t]
+\caption{Matched-density comparison on models trained without any mechanism\prelim: four processes each removing
+$\approx$50\% of observations. ``spread'' is the ratio of worst to best \emph{error}, with error taken as
+$1-\mathrm{metric}$ for classification.}
+\label{tab:density}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & density- & stride & burst & variable & \\
+setting & matched & 2 & .5 & drop .5 & spread \\
+\midrule
+PhysioNet (MSE) & 0.00736 & 0.00791 & 0.00804 & \textbf{0.02134} & $2.9\times$ \\
+Activity (MSE) & 0.04892 & 0.05230 & 0.01973 & \textbf{0.05778} & $2.9\times$ \\
+PAM (acc.) & 87.45 & 87.83 & 85.02 & \textbf{53.93} & $3.8\times$ \\
+P19 (AUROC) & 81.48 & 81.02 & 81.88 & \textbf{75.81} & $1.3\times$ \\
+USHCN-1mo (MSE) & 0.53555 & 0.53744 & 0.54646 & \textbf{0.56933} & $1.1\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Which loss is damaging depends on the sensing modality.}
+On the clinical datasets, losing whole variables dominates and temporal subsampling is close to free: removing
+30\% of P19's variables costs $7.5$ AUROC where stride $3$ costs $1.1$, and removing half of PAM's variables costs
+$34$ accuracy points where stride $3$ costs $1.5$. Activity inverts the ordering, with stride its single worst
+condition and burst removal its mildest (Table~\ref{tab:density}). Hourly laboratory values are largely redundant
+in time and hard to substitute across channels; body-sensor dynamics are the reverse. A robustness mechanism
+therefore has to cover process \emph{families}, not positions on a severity axis.
+
+\subsection{Diverse observation exposure improves robustness}
+\label{sec:q-aug}
+
+\textbf{Claim.} Training over a mixture of observation processes is the mechanism that supplies most of the
+robustness we are able to obtain.
+
+\textbf{Evidence.} Table~\ref{tab:components} isolates the mechanisms on PhysioNet, where all configurations were
+run. Augmentation alone reduces $\Delta_{\mathrm{shift}}$ from $+107.0\%$ to $+14.3\%$ and mean shifted MSE from
+$0.01137$ to $0.00632$, while clean MSE moves from $0.00549$ to $0.00553$. It improves all fifteen shifted conditions, not
+an average over them. Section~\ref{sec:q-severity} shows the same effect against severity, at five seeds and on
+eight further settings. Adding the other
+two mechanisms changes mean shifted error by at most $0.0002$\,MSE from augmentation alone. On Activity, the
+setting with by far the most severe shift, the complete configuration reduces mean shifted MSE from $0.04983$ to
+$0.00358$ and worst-case MSE from $0.08547$ to $0.00549$, more than an order of magnitude in both.
+
+\textbf{Interpretation.} Exposure to process variation during training transfers to processes not used in
+training, rather than trading in-distribution accuracy for robustness: the clean column is flat across the table.
+The observation process is thus usefully treated as nuisance variation to randomise over, in the same way as a
+rendering parameter in sim-to-real transfer \cite{tobin2017domainrand}. We note the limit of this result as well.
+Augmentation recovers most of what is recoverable on the shift-sensitive settings, but it does almost nothing on
+the settings whose clean error is itself the binding constraint. On USHCN at one month it moves clean MSE from
+$0.53787$ to $0.53287$ and mean shifted MSE from $0.54808$ to $0.54379$, both under $1\%$, and leaves
+$\Delta_{\mathrm{shift}}$ at $+2.0\%$. That gap is what the next subsection addresses.
+
+\begin{table}[t]
+\caption{Mechanism isolation on PhysioNet (test MSE\prelim). ``pool'' is the hard-mining candidate pool of
+Section~\ref{sec:splits}. Read $\Delta$ beside the absolute columns, not instead of them.}
+\label{tab:components}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+configuration & clean & mean shift & worst & $\Delta_{\mathrm{shift}}$ \\
+\midrule
+no mechanism & \textbf{0.00549} & 0.01137 & 0.02134 & $+107.0\%$ \\
+augmentation & 0.00553 & 0.00632 & 0.00772 & $+14.3\%$ \\
+\quad $+$ distillation & 0.00573 & 0.00644 & 0.00776 & $+12.3\%$ \\
+\quad $+$ mining, pool $=P_{\mathrm{mix}}$ & 0.00558 & 0.00641 & 0.00765 & $+14.8\%$ \\
+\quad $+$ mining, harsher pool & 0.00562 & \textbf{0.00626} & \textbf{0.00721} & $+11.4\%$ \\
+all three, pool $=P_{\mathrm{mix}}$ & 0.00559 & 0.00632 & 0.00741 & $+13.1\%$ \\
+all three, harsher pool & 0.00590 & 0.00653 & 0.00748 & $\mathbf{+10.7\%}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The gap grows with the severity of the shift}
+\label{sec:q-severity}
+
+\textbf{Claim.} The more an observation process removes, the more a conventionally trained model loses, and the
+larger the share of that loss OPERA recovers; this holds beyond the severities OPERA is trained on and costs
+nothing on the dataset's own observation process.
+
+\textbf{Evidence.} Figure~\ref{fig:curve} scores the severity benchmark of Section~\ref{sec:sev-setup} along each
+dimension of the observation process. Pooled over the 24 setting--backbone cells, vanilla error grows to
+$1.57\times$ its clean value at random dropout $0.7$, $1.18\times$ at stride $3$ and $4.46\times$ at variable
+dropout $0.5$; OPERA's grows to $1.25\times$, $1.11\times$ and $1.83\times$ of the same reference. OPERA's
+reduction over vanilla rises with severity in every setting and dimension, with a single exception of half a point
+(NOAA ISD, variable dropout $0.3\to0.4$; Figure~\ref{fig:curve}, bottom), and at the three
+points furthest outside the training mixture it is positive in all eight settings (Table~\ref{tab:severity}):
+$12$--$26\%$ at random dropout $0.7$, $3$--$8\%$ at stride $3$ and $13$--$86\%$ at variable dropout $0.5$. On the
+clean condition the two arms are within $-1.7\%$ to $+1.6\%$ of each other. Across all 74 cells of the benchmark,
+including eight further backbones, OPERA's mean reduction on the unseen conditions is positive in every cell
+(Appendix~\ref{app:sev-grid}); the cells in which it costs clean accuracy are all regular-grid backbones.
+
+\textbf{Interpretation.} The recovery follows the damage. The variable axis, where removing half of the channels
+multiplies vanilla error by forty on NOAA ISD and by more than seven on VitalDB and on Activity at the 2000\,ms
+split, is where OPERA reduces error most, by $66$--$86\%$ on those three settings; the timing axis, where vanilla loses least, is where OPERA helps least, and on
+NOAA ISD and CGMacros its stride-$3$ gain is under twice the seed standard deviation. USHCN, whose error is
+dominated by what the history can predict at all rather than by how it is recorded, gains least overall. The
+shaded half of each curve lies inside the training mixture, so the gain there is expected; the evidence for
+generalisation is the unshaded half, where the gap keeps widening. The claim is accordingly scoped to deficiencies
+of the \emph{observation process}: recordings that are sparser, coarser in time or missing whole channels. The
+benchmark removes observations and never perturbs values, so it says nothing about measurement noise, label
+error, or missingness that depends on the unobserved value.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_severity_curve.pdf}
+\caption{Error against observation-process severity on the severity benchmark (GRU-D, GraFITi, t-PatchGNN;
+eight forecasting settings; five paired seeds). Severity $0$ (stride $1$) is each dataset's own observation
+process; shading marks the severities contained in the OPERA training mixture. \emph{Top:} test MSE relative to
+the same cell's vanilla clean MSE, geometric mean over the 24 setting--backbone cells, band the interquartile
+range over cells. \emph{Bottom:} OPERA's MSE reduction over vanilla at the same condition, one line per setting,
+mean over backbones and seeds.}
+\label{fig:curve}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Severity benchmark at the three conditions furthest outside the training mixture (mean over GRU-D,
+GraFITi and t-PatchGNN). V and O: test-MSE increase of vanilla and OPERA over their \emph{own} clean MSE. Red.:
+OPERA's MSE reduction over vanilla at that condition, mean $\pm$ standard deviation over five paired seeds.
+Clean: OPERA's clean MSE relative to vanilla's.}
+\label{tab:severity}
+\small
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{random dropout $0.7$} & \multicolumn{3}{c}{stride $3$} & \multicolumn{3}{c}{variable dropout $0.5$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+setting & clean & V & O & red. & V & O & red. & V & O & red. \\
+\midrule
+Activity 1000$\to$3000\,ms & $-1.4\%$ & $+73\%$ & $+28\%$ & $26.0\pm3.1$ & $+13\%$ & $+6\%$ & $7.2\pm1.3$ & $+339\%$ & $+103\%$ & $46.7\pm6.5$ \\
+Activity 2000$\to$2000\,ms & $-0.8\%$ & $+50\%$ & $+22\%$ & $19.2\pm1.3$ & $+15\%$ & $+9\%$ & $5.4\pm2.2$ & $+749\%$ & $+115\%$ & $65.7\pm8.4$ \\
+PhysioNet 12$\to$36\,h & $-1.7\%$ & $+50\%$ & $+29\%$ & $14.9\pm1.4$ & $+10\%$ & $+5\%$ & $6.2\pm1.5$ & $+60\%$ & $+34\%$ & $16.4\pm0.7$ \\
+PhysioNet 36$\to$12\,h & $-1.2\%$ & $+52\%$ & $+34\%$ & $12.4\pm0.9$ & $+10\%$ & $+6\%$ & $3.9\pm1.3$ & $+173\%$ & $+59\%$ & $41.5\pm4.8$ \\
+USHCN 24$\to$6\,mo & $+1.0\%$ & $+31\%$ & $+11\%$ & $13.3\pm1.1$ & $+14\%$ & $+2\%$ & $7.9\pm1.3$ & $+35\%$ & $+16\%$ & $12.8\pm2.8$ \\
+CGMacros & $+0.3\%$ & $+59\%$ & $+29\%$ & $17.8\pm2.5$ & $+39\%$ & $+30\%$ & $5.6\pm3.0$ & $+175\%$ & $+79\%$ & $32.5\pm2.4$ \\
+NOAA ISD & $+1.6\%$ & $+97\%$ & $+40\%$ & $24.6\pm3.9$ & $+32\%$ & $+22\%$ & $5.1\pm3.8$ & $+3920\%$ & $+404\%$ & $85.7\pm2.6$ \\
+VitalDB & $-1.0\%$ & $+63\%$ & $+13\%$ & $23.4\pm1.1$ & $+15\%$ & $+13\%$ & $3.2\pm1.5$ & $+634\%$ & $+35\%$ & $80.4\pm2.7$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

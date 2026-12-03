@@ -1,0 +1,33 @@
+run bench_P19_patchtst_opera_s0 | device cuda:0 | params 108392 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "P19", "patch_size": 3.75, "split_idx": 1, "stride": 3.75}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P19_patchtst_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "patchtst", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 4.16681 val_mse 0.16499 best 0.16499@0 (11.3s)
+epoch 001 loss 3.13420 val_mse 1.02107 best 0.16499@0 (10.4s)
+epoch 002 loss 2.72134 val_mse 0.16012 best 0.16012@2 (10.4s)
+epoch 003 loss 2.53336 val_mse 0.26735 best 0.16012@2 (10.4s)
+epoch 004 loss 2.26233 val_mse 0.48335 best 0.16012@2 (10.4s)
+epoch 005 loss 2.15170 val_mse 0.41946 best 0.16012@2 (10.4s)
+epoch 006 loss 2.03156 val_mse 0.46819 best 0.16012@2 (10.4s)
+epoch 007 loss 2.01866 val_mse 0.36382 best 0.16012@2 (10.4s)
+epoch 008 loss 1.97928 val_mse 0.22359 best 0.16012@2 (10.4s)
+epoch 009 loss 1.83445 val_mse 0.28563 best 0.16012@2 (10.4s)
+epoch 010 loss 1.82768 val_mse 0.34385 best 0.16012@2 (10.4s)
+epoch 011 loss 1.79357 val_mse 0.37343 best 0.16012@2 (10.4s)
+epoch 012 loss 1.80773 val_mse 0.32879 best 0.16012@2 (10.4s)
+epoch 013 loss 1.72110 val_mse 0.44654 best 0.16012@2 (10.4s)
+epoch 014 loss 1.67761 val_mse 0.41992 best 0.16012@2 (10.4s)
+early stop
+  [identity                                  ] CE 0.1680  acc 95.34  AUROC 80.46 AUPRC 25.84
+  [random_dropout:0.7                        ] CE 0.1527  acc 96.50  AUROC 80.79 AUPRC 42.33
+  [temporal_stride:3                         ] CE 0.1601  acc 95.70  AUROC 80.66 AUPRC 29.88
+  [variable_dropout:0.5                      ] CE 0.1667  acc 96.14  AUROC 79.83 AUPRC 39.36
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.1535  acc 95.95  AUROC 82.08 AUPRC 36.03
+best {'val_mse': 0.16011784970760345, 'epoch': 2} -> results/raw_cls/bench_P19_patchtst_opera_s0/results.json
+summary {
+  "clean_mse": 0.16799303889274597,
+  "mean_shift_mse": 0.15824639424681664,
+  "mean_degradation": -0.058018145931344314,
+  "worst_mse": 0.16669872403144836,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.15824639424681664,
+  "mean_unseen_degradation": -0.058018145931344314
+}

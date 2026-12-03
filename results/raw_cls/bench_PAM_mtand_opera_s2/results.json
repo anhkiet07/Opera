@@ -1,0 +1,183 @@
+{
+  "config": {
+    "experiment": "E2_distillation",
+    "data": {
+      "name": "PAM",
+      "history": 24,
+      "patch_size": 10,
+      "stride": 10,
+      "batch_size": 32,
+      "n_records": 100000000,
+      "split_idx": 1
+    },
+    "model": {
+      "backbone": "mtand",
+      "embedding": "quite",
+      "irr_emb": true,
+      "hid_dim": 64,
+      "nhead": 4,
+      "nlayer": 3,
+      "dropout": 0.1,
+      "observation_aware": false,
+      "adaptive_query": "none"
+    },
+    "training": {
+      "epochs": 40,
+      "patience": 10,
+      "min_epochs": 15,
+      "lr": 0.001
+    },
+    "observation": {
+      "train_processes": [
+        "random_dropout:0.1",
+        "random_dropout:0.25",
+        "random_dropout:0.4",
+        "temporal_stride:2",
+        "burst:0.2",
+        "burst:0.3",
+        "variable_dropout:0.2",
+        "local_mask:0.3"
+      ],
+      "num_views": 2,
+      "rich_process": "identity",
+      "constraints": {
+        "min_density": 0.15,
+        "min_variable_coverage": 0.3,
+        "max_gap": 0.6,
+        "min_obs_per_sample": 4
+      }
+    },
+    "distillation": {
+      "enabled": true,
+      "teacher_type": "frozen",
+      "teacher_ckpt": "results/raw_cls/bench_PAM_mtand_vanilla_s2/model.pt",
+      "loss": "prediction",
+      "prediction_loss": "mse",
+      "weight": 1.0
+    },
+    "hard_mining": {
+      "enabled": false,
+      "candidate_pool": 8,
+      "top_k": 2,
+      "alpha": 0.5,
+      "warmup_epochs": 5
+    },
+    "wandb": {
+      "enabled": true,
+      "project": "opera"
+    },
+    "seed": 2
+  },
+  "info": {
+    "name": "PAM",
+    "task": "classification",
+    "input_dim": 17,
+    "n_class": 8,
+    "d_static": 0,
+    "history": 60,
+    "pred_window": 0,
+    "patch_size": 10.0,
+    "stride": 10.0,
+    "npatch": 6,
+    "maxlen": 0,
+    "batch_size": 32,
+    "split_idx": 1,
+    "n_train": 4266,
+    "n_val": 533,
+    "n_test": 534,
+    "n_train_batches": 133,
+    "n_val_batches": 17,
+    "n_test_batches": 17
+  },
+  "per_condition": {
+    "identity": {
+      "mse": 0.3298487365245819,
+      "ce": 0.3298487365245819,
+      "acc": 89.70037453183521,
+      "f1": 90.75583566709237,
+      "precision": 90.38040417253646,
+      "recall": 91.26928016755033,
+      "mae": 9.24416433290763,
+      "condition": "identity",
+      "n_series": 534,
+      "infer_ms_per_series": 0.036330705278375175
+    },
+    "random_dropout:0.7": {
+      "mse": 0.3944198489189148,
+      "ce": 0.3944198489189148,
+      "acc": 88.95131086142321,
+      "f1": 90.0632695149051,
+      "precision": 89.88606133393723,
+      "recall": 90.42459439828346,
+      "mae": 9.936730485094898,
+      "condition": "random_dropout:0.7",
+      "n_series": 534,
+      "infer_ms_per_series": 0.03579046842310759
+    },
+    "temporal_stride:3": {
+      "mse": 0.33089104294776917,
+      "ce": 0.33089104294776917,
+      "acc": 89.8876404494382,
+      "f1": 90.81463721804566,
+      "precision": 90.3703260017893,
+      "recall": 91.42524303340124,
+      "mae": 9.185362781954339,
+      "condition": "temporal_stride:3",
+      "n_series": 534,
+      "infer_ms_per_series": 0.035739570074760064
+    },
+    "variable_dropout:0.5": {
+      "mse": 1.0212392807006836,
+      "ce": 1.0212392807006836,
+      "acc": 70.4119850187266,
+      "f1": 72.14756143818386,
+      "precision": 74.76645219579767,
+      "recall": 70.71441196995619,
+      "mae": 27.852438561816143,
+      "condition": "variable_dropout:0.5",
+      "n_series": 534,
+      "infer_ms_per_series": 0.03760584284750263
+    },
+    "temporal_stride:3+variable_group_dropout:0.3": {
+      "mse": 0.7507631778717041,
+      "ce": 0.7507631778717041,
+      "acc": 77.90262172284645,
+      "f1": 80.34745093685319,
+      "precision": 82.47691632438209,
+      "recall": 78.97148153038684,
+      "mae": 19.652549063146807,
+      "condition": "temporal_stride:3+variable_group_dropout:0.3",
+      "n_series": 534,
+      "infer_ms_per_series": 0.03689639130781652
+    }
+  },
+  "summary": {
+    "clean_mse": 0.3298487365245819,
+    "mean_shift_mse": 0.6243283376097679,
+    "mean_degradation": 0.8927716509935456,
+    "worst_mse": 1.0212392807006836,
+    "worst_condition": "variable_dropout:0.5",
+    "mean_unseen_mse": 0.6243283376097679,
+    "mean_unseen_degradation": 0.8927716509935456
+  },
+  "cost": {
+    "n_params": 73800,
+    "train_time_per_epoch_s": 1.3200245559215547,
+    "total_train_time_s": 52.80098223686218,
+    "epochs_run": 40,
+    "peak_gpu_mem_mb": 263.4423828125,
+    "infer_ms_per_series": 0.036330705278375175
+  },
+  "best": {
+    "val_mse": 0.3848465085029602,
+    "epoch": 34
+  },
+  "run": {
+    "name": "bench_PAM_mtand_opera_s2",
+    "seed": 2,
+    "config_path": "configs/PAM_distillation.yaml",
+    "git_commit": "e6065879aa77f570f2eb12787d7e9bda76b25a6e",
+    "experiment": "E2_distillation",
+    "dataset": "PAM"
+  }
+}

@@ -34,21 +34,15 @@ CHECK = ["mse", "ce", "acc", "auroc", "auprc", "f1", "mae"]
 TOL = 1e-4
 
 
-def reevaluate(run_dir, device, dry_run=False, tol=TOL):
+def load_trainer(run_dir, device):
+    """Rebuild a finished run's Trainer around its saved checkpoint. Returns (trainer, old results)."""
     import torch
     import yaml
     import utils
     from src.models.base import build_model
     from src.training.trainer import Trainer
 
-    res_path = os.path.join(run_dir, "results.json")
-    ckpt_path = os.path.join(run_dir, "model.pt")
-    if not os.path.exists(res_path):
-        return "no results.json"
-    if not os.path.exists(ckpt_path):
-        return "no model.pt"
-
-    old = json.load(open(res_path))
+    old = json.load(open(os.path.join(run_dir, "results.json")))
     cfg = old.get("config") or yaml.safe_load(open(os.path.join(run_dir, "config.yaml")))
     seed = int(cfg.get("seed", old.get("run", {}).get("seed", 0)))
 
@@ -69,14 +63,16 @@ def reevaluate(run_dir, device, dry_run=False, tol=TOL):
         from src.datasets import registry as mod
     data_obj, info = mod.load(cfg, device, seed=seed)
     model, _ = build_model(cfg, info, device)
-    state = torch.load(ckpt_path, map_location=device)
+    state = torch.load(os.path.join(run_dir, "model.pt"), map_location=device)
     model.load_state_dict(state["model"])
 
     trainer = Trainer(cfg, model, data_obj, info, mod.next_batch, device, run_dir,
                       logger=lambda *a: None, wandb_run=None, build_fn=build_model)
-    new = trainer.test(conditions=CONDITIONS)
+    return trainer, old
 
-    # every metric that already existed must reproduce, or the replay is not faithful
+
+def replay_mismatch(old, new, tol=TOL):
+    """None if every metric stored in `old` reproduces in `new`, else a description of the first mismatch."""
     for cond, oldm in old.get("per_condition", {}).items():
         newm = new["per_condition"].get(cond)
         if newm is None:
@@ -88,7 +84,21 @@ def reevaluate(run_dir, device, dry_run=False, tol=TOL):
                 if rel > tol:
                     return (f"MISMATCH {cond}.{k}: {oldm[k]:.8f} -> {newm[k]:.8f} "
                             f"(rel {rel:.2e})")
+    return None
 
+
+def reevaluate(run_dir, device, dry_run=False, tol=TOL):
+    for f in ("results.json", "model.pt"):
+        if not os.path.exists(os.path.join(run_dir, f)):
+            return f"no {f}"
+    trainer, old = load_trainer(run_dir, device)
+    new = trainer.test(conditions=CONDITIONS)
+    # every metric that already existed must reproduce, or the replay is not faithful
+    bad = replay_mismatch(old, new, tol)
+    if bad:
+        return bad
+
+    res_path = os.path.join(run_dir, "results.json")
     added = sorted(set(new["per_condition"]["identity"]) - set(old["per_condition"]["identity"]))
     if dry_run:
         return f"ok (dry run) added={added or 'nothing'}"

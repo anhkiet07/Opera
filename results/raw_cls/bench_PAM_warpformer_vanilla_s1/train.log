@@ -1,0 +1,53 @@
+run bench_PAM_warpformer_vanilla_s1 | device cuda:0 | params 83464 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "warpformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.80567 val_mse 1.71480 best 1.71480@0 (0.8s)
+epoch 001 loss 1.58217 val_mse 1.52009 best 1.52009@1 (0.5s)
+epoch 002 loss 1.41986 val_mse 1.31475 best 1.31475@2 (0.5s)
+epoch 003 loss 1.30900 val_mse 1.29912 best 1.29912@3 (0.5s)
+epoch 004 loss 1.19504 val_mse 1.19134 best 1.19134@4 (0.5s)
+epoch 005 loss 1.14913 val_mse 1.14270 best 1.14270@5 (0.5s)
+epoch 006 loss 1.20934 val_mse 1.22297 best 1.14270@5 (0.5s)
+epoch 007 loss 1.29160 val_mse 1.37290 best 1.14270@5 (0.5s)
+epoch 008 loss 1.32740 val_mse 1.27526 best 1.14270@5 (0.5s)
+epoch 009 loss 1.29106 val_mse 1.22860 best 1.14270@5 (0.5s)
+epoch 010 loss 1.23386 val_mse 1.25292 best 1.14270@5 (0.5s)
+epoch 011 loss 1.23829 val_mse 1.28395 best 1.14270@5 (0.5s)
+epoch 012 loss 1.19238 val_mse 1.22744 best 1.14270@5 (0.5s)
+epoch 013 loss 1.23264 val_mse 1.14134 best 1.14134@13 (0.5s)
+epoch 014 loss 1.14381 val_mse 1.20503 best 1.14134@13 (0.5s)
+epoch 015 loss 1.10240 val_mse 1.08719 best 1.08719@15 (0.5s)
+epoch 016 loss 1.06237 val_mse 1.24172 best 1.08719@15 (0.5s)
+epoch 017 loss 1.05329 val_mse 1.06400 best 1.06400@17 (0.5s)
+epoch 018 loss 1.05604 val_mse 1.04345 best 1.04345@18 (0.5s)
+epoch 019 loss 1.00995 val_mse 1.09301 best 1.04345@18 (0.5s)
+epoch 020 loss 0.98097 val_mse 1.06111 best 1.04345@18 (0.5s)
+epoch 021 loss 0.96897 val_mse 1.05583 best 1.04345@18 (0.5s)
+epoch 022 loss 0.90854 val_mse 0.95973 best 0.95973@22 (0.5s)
+epoch 023 loss 0.90503 val_mse 0.98220 best 0.95973@22 (0.5s)
+epoch 024 loss 0.86361 val_mse 0.90335 best 0.90335@24 (0.5s)
+epoch 025 loss 0.91174 val_mse 0.99224 best 0.90335@24 (0.5s)
+epoch 026 loss 0.90680 val_mse 0.92652 best 0.90335@24 (0.5s)
+epoch 027 loss 0.88416 val_mse 0.99377 best 0.90335@24 (0.5s)
+epoch 028 loss 0.85899 val_mse 0.98526 best 0.90335@24 (0.5s)
+epoch 029 loss 0.84612 val_mse 0.91989 best 0.90335@24 (0.5s)
+epoch 030 loss 0.86936 val_mse 1.00673 best 0.90335@24 (0.5s)
+epoch 031 loss 0.88796 val_mse 0.96178 best 0.90335@24 (0.5s)
+epoch 032 loss 0.83851 val_mse 0.96487 best 0.90335@24 (0.5s)
+epoch 033 loss 0.84762 val_mse 1.00629 best 0.90335@24 (0.5s)
+epoch 034 loss 0.86211 val_mse 1.05418 best 0.90335@24 (0.5s)
+early stop
+  [identity                                  ] CE 0.8684  acc 71.91  F1 74.51
+  [random_dropout:0.7                        ] CE 1.3413  acc 51.69  F1 53.45
+  [temporal_stride:3                         ] CE 1.1644  acc 58.99  F1 60.92
+  [variable_dropout:0.5                      ] CE 1.7180  acc 47.38  F1 49.69
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.5449  acc 50.75  F1 52.56
+best {'val_mse': 0.9033538699150085, 'epoch': 24} -> results/raw_cls/bench_PAM_warpformer_vanilla_s1/results.json
+summary {
+  "clean_mse": 0.8684402704238892,
+  "mean_shift_mse": 1.4421361088752747,
+  "mean_degradation": 0.6606048314311384,
+  "worst_mse": 1.718025803565979,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 1.4421361088752747,
+  "mean_unseen_degradation": 0.6606048314311384
+}

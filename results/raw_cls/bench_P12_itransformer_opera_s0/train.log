@@ -1,0 +1,36 @@
+run bench_P12_itransformer_opera_s0 | device cuda:0 | params 110594 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P12_itransformer_vanilla_s0/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "itransformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 0, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.01377 val_mse 0.57268 best 0.57268@0 (208.4s)
+epoch 001 loss 0.74014 val_mse 0.51395 best 0.51395@1 (208.1s)
+epoch 002 loss 0.66499 val_mse 0.49319 best 0.49319@2 (208.0s)
+epoch 003 loss 0.63196 val_mse 0.46543 best 0.46543@3 (208.0s)
+epoch 004 loss 0.61802 val_mse 0.48526 best 0.46543@3 (208.1s)
+epoch 005 loss 0.59821 val_mse 0.52720 best 0.46543@3 (208.0s)
+epoch 006 loss 0.57869 val_mse 0.44058 best 0.44058@6 (208.0s)
+epoch 007 loss 0.57229 val_mse 0.42234 best 0.42234@7 (208.0s)
+epoch 008 loss 0.55512 val_mse 0.42441 best 0.42234@7 (208.0s)
+epoch 009 loss 0.55357 val_mse 0.44861 best 0.42234@7 (208.0s)
+epoch 010 loss 0.53755 val_mse 0.45400 best 0.42234@7 (208.0s)
+epoch 011 loss 0.54233 val_mse 0.44440 best 0.42234@7 (208.0s)
+epoch 012 loss 0.53469 val_mse 0.45299 best 0.42234@7 (208.1s)
+epoch 013 loss 0.53058 val_mse 0.45062 best 0.42234@7 (208.0s)
+epoch 014 loss 0.52476 val_mse 0.46679 best 0.42234@7 (208.0s)
+epoch 015 loss 0.52251 val_mse 0.44830 best 0.42234@7 (208.0s)
+epoch 016 loss 0.51747 val_mse 0.44641 best 0.42234@7 (208.0s)
+epoch 017 loss 0.51239 val_mse 0.45323 best 0.42234@7 (208.0s)
+early stop
+  [identity                                  ] CE 0.3904  acc 81.40  AUROC 86.30 AUPRC 45.04
+  [random_dropout:0.7                        ] CE 0.3908  acc 81.23  AUROC 83.49 AUPRC 43.08
+  [temporal_stride:3                         ] CE 0.3798  acc 80.65  AUROC 85.54 AUPRC 45.22
+  [variable_dropout:0.5                      ] CE 0.4254  acc 78.82  AUROC 81.98 AUPRC 40.81
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.3961  acc 81.07  AUROC 82.99 AUPRC 42.24
+best {'val_mse': 0.42233559489250183, 'epoch': 7} -> results/raw_cls/bench_P12_itransformer_opera_s0/results.json
+summary {
+  "clean_mse": 0.39040350914001465,
+  "mean_shift_mse": 0.39801791310310364,
+  "mean_degradation": 0.019503933199427656,
+  "worst_mse": 0.42540594935417175,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.39801791310310364,
+  "mean_unseen_degradation": 0.019503933199427656
+}

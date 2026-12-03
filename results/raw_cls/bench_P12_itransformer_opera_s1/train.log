@@ -1,0 +1,50 @@
+run bench_P12_itransformer_opera_s1 | device cuda:0 | params 110594 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": true, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": "results/raw_cls/bench_P12_itransformer_vanilla_s1/model.pt", "teacher_type": "frozen", "weight": 1.0}, "experiment": "E2_distillation", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "itransformer", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 2, "rich_process": "identity", "train_processes": ["random_dropout:0.1", "random_dropout:0.25", "random_dropout:0.4", "temporal_stride:2", "burst:0.2", "burst:0.3", "variable_dropout:0.2", "local_mask:0.3"]}, "seed": 1, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 1.12694 val_mse 0.57378 best 0.57378@0 (211.1s)
+epoch 001 loss 0.80666 val_mse 0.52525 best 0.52525@1 (211.3s)
+epoch 002 loss 0.71708 val_mse 0.54095 best 0.52525@1 (211.3s)
+epoch 003 loss 0.65863 val_mse 0.55223 best 0.52525@1 (210.8s)
+epoch 004 loss 0.63822 val_mse 0.50011 best 0.50011@4 (212.0s)
+epoch 005 loss 0.61506 val_mse 0.53786 best 0.50011@4 (211.6s)
+epoch 006 loss 0.60119 val_mse 0.48678 best 0.48678@6 (210.0s)
+epoch 007 loss 0.58734 val_mse 0.47087 best 0.47087@7 (209.2s)
+epoch 008 loss 0.57016 val_mse 0.52004 best 0.47087@7 (209.6s)
+epoch 009 loss 0.56760 val_mse 0.45849 best 0.45849@9 (209.0s)
+epoch 010 loss 0.56187 val_mse 0.49317 best 0.45849@9 (207.8s)
+epoch 011 loss 0.54389 val_mse 0.45348 best 0.45348@11 (208.2s)
+epoch 012 loss 0.54360 val_mse 0.45576 best 0.45348@11 (212.3s)
+epoch 013 loss 0.53417 val_mse 0.45720 best 0.45348@11 (212.6s)
+epoch 014 loss 0.52877 val_mse 0.49897 best 0.45348@11 (209.7s)
+epoch 015 loss 0.51889 val_mse 0.45471 best 0.45348@11 (212.0s)
+epoch 016 loss 0.51728 val_mse 0.48784 best 0.45348@11 (210.7s)
+epoch 017 loss 0.51899 val_mse 0.47932 best 0.45348@11 (209.8s)
+epoch 018 loss 0.51214 val_mse 0.45981 best 0.45348@11 (209.4s)
+epoch 019 loss 0.50797 val_mse 0.47310 best 0.45348@11 (209.9s)
+epoch 020 loss 0.51171 val_mse 0.44067 best 0.44067@20 (211.7s)
+epoch 021 loss 0.50650 val_mse 0.42704 best 0.42704@21 (212.0s)
+epoch 022 loss 0.50562 val_mse 0.45923 best 0.42704@21 (212.1s)
+epoch 023 loss 0.50814 val_mse 0.48115 best 0.42704@21 (212.8s)
+epoch 024 loss 0.49682 val_mse 0.48417 best 0.42704@21 (210.0s)
+epoch 025 loss 0.49114 val_mse 0.46084 best 0.42704@21 (211.8s)
+epoch 026 loss 0.48998 val_mse 0.48874 best 0.42704@21 (209.6s)
+epoch 027 loss 0.48922 val_mse 0.44012 best 0.42704@21 (208.8s)
+epoch 028 loss 0.48358 val_mse 0.45175 best 0.42704@21 (208.9s)
+epoch 029 loss 0.48972 val_mse 0.48088 best 0.42704@21 (209.2s)
+epoch 030 loss 0.48038 val_mse 0.43272 best 0.42704@21 (209.1s)
+epoch 031 loss 0.48193 val_mse 0.44044 best 0.42704@21 (209.4s)
+early stop
+  [identity                                  ] CE 0.4263  acc 79.73  AUROC 83.38 AUPRC 42.40
+  [random_dropout:0.7                        ] CE 0.4315  acc 78.82  AUROC 81.19 AUPRC 38.19
+  [temporal_stride:3                         ] CE 0.4069  acc 80.57  AUROC 83.06 AUPRC 42.53
+  [variable_dropout:0.5                      ] CE 0.4457  acc 79.32  AUROC 79.53 AUPRC 36.94
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.4131  acc 80.23  AUROC 82.08 AUPRC 39.97
+best {'val_mse': 0.42704495787620544, 'epoch': 21} -> results/raw_cls/bench_P12_itransformer_opera_s1/results.json
+summary {
+  "clean_mse": 0.426263689994812,
+  "mean_shift_mse": 0.4242911711335182,
+  "mean_degradation": -0.004627461610248341,
+  "worst_mse": 0.4456914961338043,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.4242911711335182,
+  "mean_unseen_degradation": -0.004627461610248341
+}

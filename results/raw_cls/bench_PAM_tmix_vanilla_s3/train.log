@@ -1,0 +1,54 @@
+run bench_PAM_tmix_vanilla_s3 | device cuda:0 | params 909784 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "PAM", "patch_size": 10, "split_idx": 1, "stride": 10}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "tmix", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 3, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 2.83802 val_mse 1.22597 best 1.22597@0 (0.9s)
+epoch 001 loss 0.89543 val_mse 0.79435 best 0.79435@1 (0.6s)
+epoch 002 loss 0.72074 val_mse 0.65301 best 0.65301@2 (0.6s)
+epoch 003 loss 0.66942 val_mse 0.64437 best 0.64437@3 (0.6s)
+epoch 004 loss 0.61542 val_mse 0.58952 best 0.58952@4 (0.6s)
+epoch 005 loss 0.57029 val_mse 0.55403 best 0.55403@5 (0.6s)
+epoch 006 loss 0.54189 val_mse 0.59451 best 0.55403@5 (0.6s)
+epoch 007 loss 0.52427 val_mse 0.53422 best 0.53422@7 (0.7s)
+epoch 008 loss 0.51825 val_mse 0.55371 best 0.53422@7 (0.6s)
+epoch 009 loss 0.48888 val_mse 0.48810 best 0.48810@9 (0.6s)
+epoch 010 loss 0.46950 val_mse 0.53162 best 0.48810@9 (0.6s)
+epoch 011 loss 0.46095 val_mse 0.51478 best 0.48810@9 (0.6s)
+epoch 012 loss 0.43483 val_mse 0.49766 best 0.48810@9 (0.6s)
+epoch 013 loss 0.41912 val_mse 0.54598 best 0.48810@9 (0.6s)
+epoch 014 loss 0.44186 val_mse 0.48587 best 0.48587@14 (0.6s)
+epoch 015 loss 0.41578 val_mse 0.47929 best 0.47929@15 (0.6s)
+epoch 016 loss 0.39518 val_mse 0.55051 best 0.47929@15 (0.6s)
+epoch 017 loss 0.39325 val_mse 0.49769 best 0.47929@15 (0.6s)
+epoch 018 loss 0.38652 val_mse 0.47613 best 0.47613@18 (0.6s)
+epoch 019 loss 0.37475 val_mse 0.50855 best 0.47613@18 (0.6s)
+epoch 020 loss 0.36467 val_mse 0.49974 best 0.47613@18 (0.6s)
+epoch 021 loss 0.36287 val_mse 0.48714 best 0.47613@18 (0.6s)
+epoch 022 loss 0.35200 val_mse 0.48542 best 0.47613@18 (0.6s)
+epoch 023 loss 0.33888 val_mse 0.53311 best 0.47613@18 (0.6s)
+epoch 024 loss 0.34013 val_mse 0.49301 best 0.47613@18 (0.6s)
+epoch 025 loss 0.32671 val_mse 0.46518 best 0.46518@25 (0.6s)
+epoch 026 loss 0.31773 val_mse 0.65010 best 0.46518@25 (0.6s)
+epoch 027 loss 0.31451 val_mse 0.57220 best 0.46518@25 (0.6s)
+epoch 028 loss 0.30689 val_mse 0.48058 best 0.46518@25 (0.6s)
+epoch 029 loss 0.29981 val_mse 0.51381 best 0.46518@25 (0.6s)
+epoch 030 loss 0.30005 val_mse 0.50446 best 0.46518@25 (0.6s)
+epoch 031 loss 0.30570 val_mse 0.58231 best 0.46518@25 (0.6s)
+epoch 032 loss 0.28783 val_mse 0.58964 best 0.46518@25 (0.6s)
+epoch 033 loss 0.27796 val_mse 0.47305 best 0.46518@25 (0.6s)
+epoch 034 loss 0.27971 val_mse 0.46790 best 0.46518@25 (0.6s)
+epoch 035 loss 0.26900 val_mse 0.53365 best 0.46518@25 (0.6s)
+early stop
+  [identity                                  ] CE 0.3871  acc 87.64  F1 88.96
+  [random_dropout:0.7                        ] CE 0.5707  acc 82.02  F1 82.64
+  [temporal_stride:3                         ] CE 0.4030  acc 86.89  F1 88.52
+  [variable_dropout:0.5                      ] CE 1.5618  acc 52.81  F1 53.53
+  [temporal_stride:3+variable_group_dropout:0.3] CE 1.0607  acc 67.60  F1 69.41
+best {'val_mse': 0.4651840925216675, 'epoch': 25} -> results/raw_cls/bench_PAM_tmix_vanilla_s3/results.json
+summary {
+  "clean_mse": 0.38709816336631775,
+  "mean_shift_mse": 0.899070717394352,
+  "mean_degradation": 1.3225910181949008,
+  "worst_mse": 1.5618081092834473,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.899070717394352,
+  "mean_unseen_degradation": 1.3225910181949008
+}

@@ -1,0 +1,36 @@
+run bench_noaa_isd_grafiti_vanilla_s2 | device cuda:0 | params 177473 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 32, "history": 24, "n_records": 100000000, "name": "noaa_isd", "patch_size": 6, "pred_window": 6, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "grafiti", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 2, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.00785 val_mse 0.00114 best 0.00114@0 (52.3s)
+epoch 001 loss 0.00115 val_mse 0.00089 best 0.00089@1 (51.8s)
+epoch 002 loss 0.00104 val_mse 0.00185 best 0.00089@1 (52.6s)
+epoch 003 loss 0.00101 val_mse 0.00113 best 0.00089@1 (52.2s)
+epoch 004 loss 0.00094 val_mse 0.00104 best 0.00089@1 (51.7s)
+epoch 005 loss 0.00095 val_mse 0.00144 best 0.00089@1 (51.7s)
+epoch 006 loss 0.00094 val_mse 0.00108 best 0.00089@1 (51.6s)
+epoch 007 loss 0.00088 val_mse 0.00073 best 0.00073@7 (51.1s)
+epoch 008 loss 0.00088 val_mse 0.00100 best 0.00073@7 (51.6s)
+epoch 009 loss 0.00087 val_mse 0.00089 best 0.00073@7 (51.6s)
+epoch 010 loss 0.00086 val_mse 0.00133 best 0.00073@7 (50.4s)
+epoch 011 loss 0.00084 val_mse 0.00083 best 0.00073@7 (50.7s)
+epoch 012 loss 0.00082 val_mse 0.00085 best 0.00073@7 (52.0s)
+epoch 013 loss 0.00081 val_mse 0.00078 best 0.00073@7 (53.7s)
+epoch 014 loss 0.00081 val_mse 0.00113 best 0.00073@7 (51.6s)
+epoch 015 loss 0.00081 val_mse 0.00085 best 0.00073@7 (59.4s)
+epoch 016 loss 0.00077 val_mse 0.00085 best 0.00073@7 (53.2s)
+epoch 017 loss 0.00080 val_mse 0.00096 best 0.00073@7 (52.3s)
+early stop
+  [identity                                  ] MSE 0.00078  MAE 0.01947
+  [random_dropout:0.7                        ] MSE 0.00128  MAE 0.02658
+  [temporal_stride:3                         ] MSE 0.00097  MAE 0.02272
+  [variable_dropout:0.5                      ] MSE 0.03754  MAE 0.12642
+  [temporal_stride:3+variable_group_dropout:0.3] MSE 0.02068  MAE 0.07982
+best {'val_mse': 0.0007306485204026103, 'epoch': 7} -> results/raw/bench_noaa_isd_grafiti_vanilla_s2/results.json
+summary {
+  "clean_mse": 0.00078493234468624,
+  "mean_shift_mse": 0.015117318747797981,
+  "mean_degradation": 18.259390761685083,
+  "worst_mse": 0.03753701597452164,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.015117318747797981,
+  "mean_unseen_degradation": 18.259390761685083
+}

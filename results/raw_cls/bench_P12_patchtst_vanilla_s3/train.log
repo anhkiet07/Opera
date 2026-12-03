@@ -1,0 +1,33 @@
+run bench_P12_patchtst_vanilla_s3 | device cuda:0 | params 108802 | commit e6065879aa77f570f2eb12787d7e9bda76b25a6e
+config: {"data": {"batch_size": 8, "history": 48, "n_records": 100000000, "name": "P12", "patch_size": 6, "split_idx": 1, "stride": 6}, "distillation": {"enabled": false, "loss": "prediction", "prediction_loss": "mse", "teacher_ckpt": null, "teacher_type": "frozen", "weight": 1.0}, "experiment": "E0_baseline", "hard_mining": {"alpha": 0.5, "candidate_pool": 8, "enabled": false, "top_k": 2, "warmup_epochs": 5}, "model": {"adaptive_query": "none", "backbone": "patchtst", "dropout": 0.1, "embedding": "quite", "hid_dim": 64, "irr_emb": true, "nhead": 4, "nlayer": 3, "observation_aware": false}, "observation": {"constraints": {"max_gap": 0.6, "min_density": 0.15, "min_obs_per_sample": 4, "min_variable_coverage": 0.3}, "num_views": 1, "rich_process": "identity", "train_processes": ["identity"]}, "seed": 3, "training": {"epochs": 40, "lr": 0.001, "min_epochs": 15, "patience": 10}, "wandb": {"enabled": true, "project": "opera"}}
+epoch 000 loss 0.58806 val_mse 0.46880 best 0.46880@0 (23.3s)
+epoch 001 loss 0.51446 val_mse 0.52299 best 0.46880@0 (23.0s)
+epoch 002 loss 0.49697 val_mse 0.54100 best 0.46880@0 (23.0s)
+epoch 003 loss 0.48061 val_mse 0.40623 best 0.40623@3 (23.0s)
+epoch 004 loss 0.47365 val_mse 0.40460 best 0.40460@4 (23.0s)
+epoch 005 loss 0.46305 val_mse 0.55397 best 0.40460@4 (23.0s)
+epoch 006 loss 0.44671 val_mse 0.59669 best 0.40460@4 (23.0s)
+epoch 007 loss 0.42425 val_mse 0.51091 best 0.40460@4 (23.0s)
+epoch 008 loss 0.41897 val_mse 0.51204 best 0.40460@4 (23.0s)
+epoch 009 loss 0.41276 val_mse 0.52562 best 0.40460@4 (23.0s)
+epoch 010 loss 0.39062 val_mse 0.44108 best 0.40460@4 (23.0s)
+epoch 011 loss 0.38214 val_mse 0.43648 best 0.40460@4 (23.0s)
+epoch 012 loss 0.37267 val_mse 0.41276 best 0.40460@4 (23.0s)
+epoch 013 loss 0.35699 val_mse 0.47371 best 0.40460@4 (23.0s)
+epoch 014 loss 0.35051 val_mse 0.43864 best 0.40460@4 (23.0s)
+early stop
+  [identity                                  ] CE 0.3822  acc 83.07  AUROC 84.71 AUPRC 46.83
+  [random_dropout:0.7                        ] CE 0.3487  acc 86.24  AUROC 80.63 AUPRC 38.81
+  [temporal_stride:3                         ] CE 0.3630  acc 84.24  AUROC 84.62 AUPRC 46.90
+  [variable_dropout:0.5                      ] CE 0.3779  acc 83.74  AUROC 79.15 AUPRC 38.01
+  [temporal_stride:3+variable_group_dropout:0.3] CE 0.3625  acc 84.57  AUROC 81.23 AUPRC 42.20
+best {'val_mse': 0.4045979380607605, 'epoch': 4} -> results/raw_cls/bench_P12_patchtst_vanilla_s3/results.json
+summary {
+  "clean_mse": 0.3822329044342041,
+  "mean_shift_mse": 0.3630204051733017,
+  "mean_degradation": -0.050263854937715235,
+  "worst_mse": 0.37794917821884155,
+  "worst_condition": "variable_dropout:0.5",
+  "mean_unseen_mse": 0.3630204051733017,
+  "mean_unseen_degradation": -0.050263854937715235
+}
