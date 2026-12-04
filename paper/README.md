@@ -9,7 +9,8 @@
 | Sinh lại | Lệnh (chạy ở thư mục gốc) |
 |---|---|
 | Hình 3–7 | `python scripts/plot_paper_curves.py` |
-| Bảng chi tiết, chi phí, classification | `python scripts/make_detail_tables.py` |
+| Table 13–16 | `python scripts/make_detail_tables.py` |
+| Số ô OPERA thắng theo mức dropout (abstract, 6.5) | `python scripts/count_wins.py` |
 | `tables/severity_grid.tex` | `python scripts/make_appendix_severity.py` |
 | `tables/severity_grid_cls.tex` | `python scripts/make_classification_grid.py` |
 | Bảng thân bài | `python scripts/update_main_tables.py IN.tex OUT.tex` |
