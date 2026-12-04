@@ -4,7 +4,7 @@
 
 - `sigconf.tex`, `sections/`, `tables/`, `figures/`, `refs.bib`: mã nguồn đầy đủ, compile `sigconf.tex`.
 - `overleaf_fix/`: chỉ các file khác với bản Overleaf ngày 2026-12-03, để upload đè. Xem `../OVERLEAF_UPDATE.md`.
-- `OPERA_build_2026-12-03_21_pages.pdf`: bản PDF mới nhất.
+- `OPERA_build_2026-12-04_22_pages.pdf`: bản PDF mới nhất.
 
 | Sinh lại | Lệnh (chạy ở thư mục gốc) |
 |---|---|

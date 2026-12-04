@@ -1,0 +1,59 @@
+\section{Observation-Process Shift}
+\label{sec_problem}
+
+\subsection{Problem formulation}
+Let $X=\{x(t)\}_{t\in\mathcal{T}}$, $x(t)\in\mathbb{R}^{N}$ represent an underlying multivariate temporal process defined over a continuous or discrete window $\mathcal{T}$. In realistic operational environments, a learning algorithm never observes $X$ directly. Instead, it receives a finite set of timestamped, partially observed measurements
+\begin{equation}
+\Oobs=\{(t_k,\,x(t_k),\,m_k)\}_{k=1}^{K},\qquad m_k\in\{0,1\}^{N},
+\end{equation}
+where $m_{k,i}=1$ if and only if variable $i$ was recorded at time $t_k$. The data-generating mechanism responsible for selecting the observation sequence $\{(t_k,m_k)\}$ constitutes the \emph{observation process} $\Sobs$. We formalize this sampling mechanism as a random variable $\Sobs\sim P(\Sobs)$ and write the observed data as $\Oobs=\Sobs(X)$. A predictive architecture $f_\theta$ maps $\Oobs$ to a task target $\hat Y$, corresponding to either a continuous forecast over a future horizon or a discrete classification label.
+
+Data distributions in training and deployment environments are characterized by joint distributions over $(X,\Sobs)$. We distinguish two orthogonal pathways through which these joint distributions can diverge between environments,
+\begin{equation}
+P_{\mathrm{train}}(X)\ \neq\ P_{\mathrm{test}}(X)
+\qquad\textit{(process shift)},
+\end{equation}
+\begin{equation}
+P_{\mathrm{train}}(\Sobs)\ \neq\ P_{\mathrm{test}}(\Sobs)
+\qquad\textit{(observation-process shift)}.
+\end{equation}
+This work focuses strictly on the second failure mode, holding the underlying system dynamics $P(X)$ stationary. Standard evaluation protocols that sample training and test sets from a single observation process are inherently blind to this shift, leaving models vulnerable when deployment deployment systems alter their sampling schedules.
+
+\subsection{Three structural dimensions of an observation process}
+\label{sec_family}
+An observation process cannot be adequately characterized by a single scalar missingness parameter. Because $\Sobs$ operates on a binary mask indexed over both time and variable spaces, it can diverge across three distinct structural dimensions—\emph{density}, \emph{timing}, and \emph{variable availability}. We design both our observation process taxonomy and our evaluation suite around these three axes to enable precise attribution of model performance degradation.
+
+We enforce that all constructed processes are \emph{realizable}. Each process must represent a physically plausible sampling protocol applied to the true underlying trajectory, guaranteeing that the ground-truth prediction target remains well-defined. We restrict our consideration to processes that act on the observation mask strictly via \emph{element-wise removal},
+\begin{equation}
+\Sobs:(t,m)\ \mapsto\ (t,\,m\odot\kappa),\qquad \kappa\in\{0,1\}^{K\times N},
+\end{equation}
+where values at omitted entries are discarded rather than artificially imputed. Consequently, every realization $\Sobs(X)$ is a strict sub-sample of the original recording. This property ensures no synthetic feature values are injected into the input stream, allowing a single held-out evaluation trajectory to be re-observed across multiple shifted conditions without altering its ground-truth target.
+
+Nine primitives instantiate these three structural dimensions.
+
+\paragraph{Density and volume.}
+These processes govern the total volume of retained observations. \textsc{RandomDropout}$(p)$ removes each individual measurement independently with probability $p$. \textsc{DensityControlledSampling}$(\rho)$ retains a fixed target fraction $\rho$ of observations for every variable, fixing input density independently of the original temporal sampling pattern.
+
+\paragraph{Timing and temporal alignment.}
+These processes dictate when observations arrive across the time horizon. \textsc{TemporalStride}$(k)$ keeps every $k$-th observation per channel, reducing the effective sampling rate while preserving regular periodicity. \textsc{BurstMissingness}$(p)$ eliminates contiguous temporal windows covering a fraction $p$ of the total window span. \textsc{LongGapMissingness}$(p)$ concentrates this omission into a single large temporal gap. \textsc{LocalTemporalMask}$(p)$ deletes one contiguous block per variable, matching random dropout in overall volume while heavily clustering missingness within individual channels.
+
+\paragraph{Variable availability and persistence.}
+These processes control channel persistence across the sequence. \textsc{VariableDropout}$(p)$ eliminates entire variables independently across the full horizon. \textsc{VariableGroupDropout}$(p)$ removes contiguous blocks of variables simultaneously, simulating structural hardware failures or omitted clinical testing panels.
+
+These primitive operators compose sequentially ($\Sobs_2\circ\Sobs_1$, denoted as \texttt{a+b}) and mix probabilistically ($\Sobs\sim\mathrm{Unif}\{\Sobs_1,\dots\}$, denoted as \texttt{a|b}). As a result, complex deployment regimes can be specified modularly, enabling a single observation process to induce shift across multiple dimensions simultaneously.
+
+\paragraph{Non-separability across variables.}
+A common pitfall is attempting to summarize the observation state of a specific variable $i$ solely by its channel-wise missingness rate. This summary is fundamentally insufficient because multivariate models $f_\theta$ predict variable $i$ using the cross-channel context of the entire sequence $\Oobs$. Two distinct observation processes can leave variable $i$ with identical observations yet yield radically different prediction errors on that channel if they differ in what they remove from neighboring variables (Figure~\ref{fig:views}). The impact of missingness cannot be decoupled across channels, demonstrating that observation processes must be analyzed as structured, multivariate entities.
+
+\subsection{Controlled re-observation protocol and validity bounds}
+\label{sec_reobs}
+We isolate and quantify observation-process shift using a controlled re-observation protocol. For any target evaluation process $\Sobs$, we replace the historical input trajectory of each held-out sample with $\Sobs(\Oobs)$ while holding prediction timestamps, forecast horizons, and ground-truth targets strictly invariant. This isolates the observation process from confounding distribution shifts. A single held-out test set can thus generate an arbitrary number of shifted evaluation environments. The pseudo-random state is seeded deterministically across all models, ensuring that every architecture is evaluated on byte-identical re-observed sequences. The \emph{clean} evaluation baseline corresponds to the dataset's native sampling process, formalized as $\Sobs=\mathrm{id}$.
+
+Because our OPERA++ training framework actively searches for worst-case observation processes, we must mathematically prevent candidate selection from collapsing into trivial, target-destroying configurations. We define a valid candidate set $\mathcal{C}$ bounded by constraints on relative density, channel coverage, maximum gap duration, and absolute observation count,
+\begin{equation}
+\mathcal{C} = \left\{ \Sobs \ \middle|\ \rho_{\min}\le\frac{\rho(\Sobs(X))}{\rho(X)}\le\rho_{\max},\ \Delta t_{\max}(\Sobs(X))\le G_{\max} \right\},
+\label{eq_constraints}
+\end{equation}
+and discard any candidate process violating these bounds prior to loss evaluation. Across all experiments, we set $\rho_{\min}=0.15$, enforce a minimum variable coverage of $0.3$, bound the maximum gap at $G_{\max}=0.6$ of the historical window, and require at least four surviving observations per sample.
+
+To monitor structural changes across batches, we compute an explicit descriptor vector $r=g(\Oobs)\in\mathbb{R}^{8}$ for each realized process. This descriptor summarizes observation count, overall density, inter-observation gap statistics, temporal span, variable coverage, and recent density trends. It is derived strictly from timestamp and binary mask metadata, guaranteeing zero leakage regarding underlying feature values.

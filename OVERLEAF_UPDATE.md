@@ -1,12 +1,14 @@
 # Cập nhật bảng chi tiết lên Overleaf
 
-*Cập nhật 2026-12-03. Bản PDF mới nhất: `paper/OPERA_build_2026-12-03_21_pages.pdf`.*
+*Cập nhật 2026-12-04. Bản PDF mới nhất: `paper/OPERA_build_2026-12-04_22_pages.pdf`.*
 
 Lần cập nhật này thêm vào phụ lục:
 - **2 bảng sai số theo từng điều kiện** (một bảng MSE, một bảng MAE) cho 3 backbone chính GRU-D, GraFITi, t-PatchGNN, theo kiểu Table D.3 trong `bảng và kết quả mẫu/`. 8 backbone còn lại đã có bản tóm tắt trong Table `severity_grid`.
 - **2 bảng chi phí tính toán**, theo kiểu Table E.1 nhưng đã bỏ cột FLOPs.
 
 Số liệu được sinh tự động từ `results/sweep` và `results/raw` bằng `python scripts/make_detail_tables.py`.
+
+**Đổi hướng claim (2026-12-04):** bài giờ viết rằng drop càng nhiều thì OPERA thắng càng nhiều, không claim bền hơn nói chung. Upload đè 8 file trong `paper/overleaf_fix/sections/`: `abstract`, `01_introduction`, `04_method`, `05_setup`, `06_results`, `07_discussion`, `08_conclusion`, `A1_appendix`. Bản trước khi đổi ở `archive/old_paper/sections_before_reframe_2026-12-04/`.
 
 ---
 
@@ -24,7 +26,7 @@ Project trên Overleaf đã khác bản `paper/` trên máy: có `06_results.tex
 | `tables/severity_grid_cls.tex` | **Mới:** bảng tổng hợp classification, chia theo loại backbone (`scripts/make_classification_grid.py`). Phải upload cùng `sections/A1_appendix.tex`. |
 | `sections/06_results.tex` | Bảng thân bài cập nhật theo đợt chạy mới (sinh bằng `scripts/update_main_tables.py`). |
 | `tables/detail_accuracy.tex`, `tables/detail_cost.tex` | Không đổi, upload lại cho chắc. |
-| `tables/detail_irregular.tex`, `tables/detail_regular.tex`, `tables/detail_cost.tex` | **Mới nhất:** Table 13–17. Thay cho `detail_accuracy.tex` và `detail_classification.tex` (xóa hai file này trên Overleaf). Phải upload cùng `sections/A1_appendix.tex`. Các mục bên dưới mô tả bảng cũ. |
+| `tables/detail_irregular.tex`, `tables/detail_regular.tex` | **Mới nhất:** Table 13–16 (bảng chi phí Table 17 đã bỏ, thay bằng đoạn văn ở mục 6.7 trong `sections/06_results.tex`). Thay cho `detail_accuracy.tex` và `detail_classification.tex` (xóa hai file này trên Overleaf). Phải upload cùng `sections/A1_appendix.tex`. Các mục bên dưới mô tả bảng cũ. |
 
 Kết quả build trên máy (XeTeX):
 - Khi chưa có bảng chi tiết: 17,5 giây, 18 trang.

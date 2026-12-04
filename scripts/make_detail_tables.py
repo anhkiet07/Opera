@@ -33,6 +33,8 @@ BB_LABEL = {"grud": "GRU-D", "grafiti": "GraFITi", "tpatchgnn": "t-PatchGNN", "m
 # backbones of the detail tables, the same three per type for both tasks
 DETAIL = [("natively irregular backbones", "irregular", ["grud", "grafiti", "tpatchgnn"]),
           ("regular-grid backbones", "regular", ["itransformer", "patchtst", "tmix"])]
+# row spacing per file: the regular-grid tables have fewer rows, so they are opened up to fill their page equally
+STRETCH = {"irregular": 0.93, "regular": 1.13}
 COST_BACKBONES = ["grud", "grafiti", "tpatchgnn", "mtand", "warpformer", "itransformer", "patchtst", "tmix"]
 DATASETS = ["activity_h1000", "activity_h2000", "physionet_h12", "physionet_h36", "ushcn_6mo", "cgmacros",
             "noaa_isd", "vitaldb"]
@@ -120,7 +122,8 @@ def detail_tables(cells, task, datasets, metrics_of, heads, label_of, higher, no
         lines = [
             "\\begin{table*}[!t]", f"\\caption{{{cap.strip()}}}",
             f"\\label{{tab:detail-{'fc' if task == 'Forecasting' else 'cls'}-{suffix}}}",
-            "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{4.5pt}\\renewcommand{\\arraystretch}{0.93}",
+            "\\centering", "\\scriptsize",
+            f"\\setlength{{\\tabcolsep}}{{4.5pt}}\\renewcommand{{\\arraystretch}}{{{STRETCH[suffix]}}}",
             "\\setlength{\\aboverulesep}{0.2ex}\\setlength{\\belowrulesep}{0.35ex}",
             "\\resizebox{\\ifdim\\width>\\textwidth\\textwidth\\else\\width\\fi}{!}{%",
             "\\begin{tabular}{lll" + "c" * n + "@{\\hspace{10pt}}" + "c" * n + "}", "\\toprule",

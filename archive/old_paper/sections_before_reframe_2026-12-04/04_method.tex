@@ -1,0 +1,78 @@
+\section{The Opera Framework}
+\label{sec_method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_framework.pdf}
+\caption{The student is restricted to a sparse observation of a trajectory. The teacher receives a richer observation of the \emph{same underlying history}, evaluated over the same prediction window and with identical supervision. The teacher's task output then serves as a privileged target for the student (dashed arrows). Observation-process augmentation generates the student's views. At deployment, only the student and a single sparse observation remain.}
+\label{fig_framework}
+\end{figure*}
+
+The core principle of our approach is to intervene strictly on the data-generating mechanism rather than the model architecture. Everything in this section acts on the observation process $\Sobs$ (Figure~\ref{fig_framework}). The model architecture, its parameter count, and its deployment inference path remain entirely unmodified. We first detail privileged observation self-distillation, which forms the theoretical core of the method, followed by the observation-process augmentation that supports it.
+
+\subsection{Rich and sparse observations of a stationary history}
+\label{sec_distill}
+At deployment, a model is bound by the prevailing observation mechanism and must make predictions using whatever sparse data it receives. During training, however, we can manipulate the missingness mechanism. Crucially, the same underlying history can be observed \emph{more richly} than deployment conditions permit. We define these two views as
+\begin{equation}
+\Oobs_s=\Sobs_s(X),\qquad \Oobs_r=\Sobs_r(X),
+\label{eq_richsparse}
+\end{equation}
+where $\Sobs_s$ is a deployment-constrained observation process and $\Sobs_r$ is a strictly denser process applied to the exact same trajectory. In our experiments, $\Sobs_r$ represents the uncorrupted dataset record. Because $\Oobs_r$ is accessible only at training time, it constitutes privileged information in the sense of \cite{vapnik2015lupi}. Distillation \cite{hinton2015distilling,lopezpaz2016unifying} provides a mathematically principled mechanism to transfer this privileged structural knowledge into the deployment-restricted student.
+
+\subsection{The distillation objective}
+We first train a teacher network $f_{\theta_T}$ on the rich observations and subsequently freeze its weights. The student network $f_\theta$ is trained on the artificially sparsified observations. Beyond minimizing the standard task loss, the student is optimized to match the teacher's task-level predictive distribution. The outputs are given by
+\begin{equation}
+\hat Y_T=f_{\theta_T}(\Oobs_r),\qquad \hat Y_S=f_\theta(\Oobs_s),
+\label{eq_studteach}
+\end{equation}
+and the distillation objective is formulated as
+\begin{equation}
+\mathcal{L}_{\mathrm{distill}}=D\big(\hat Y_S,\ \mathrm{sg}[\hat Y_T]\big)
+=\big\|\hat Y_S-\mathrm{sg}[\hat Y_T]\big\|^{2}_{\Omega},
+\label{eq_distill}
+\end{equation}
+where $\mathrm{sg}[\cdot]$ denotes the stop-gradient operation and $\Omega$ restricts the penalty strictly to entries that carry ground-truth supervision. This ensures the student is never forced to imitate the teacher in regions lacking true targets. For probabilistic outputs, the distance metric $D$ can be instantiated as a Kullback-Leibler divergence. We also implement an exponential-moving-average teacher parameterization, $\theta_T\leftarrow\alpha_T\theta_T+(1-\alpha_T)\theta$, and treat the frozen-versus-EMA distinction as an empirical design choice. All reported experiments utilize a frozen teacher.
+
+This objective does not assume the teacher is a superior model in an absolute sense. The teacher and student share the identical architecture, capacity, and task objective. The teacher achieves higher performance simply because it operates on an uncorrupted view of the system state. By enforcing this distillation penalty, the teacher filters out the spurious correlations present in the sparse observation patterns. It passes on soft knowledge about the stationary dynamics of the underlying trajectory, forcing the student to learn what can be robustly predicted despite the restrictive deployment mechanism. 
+
+\paragraph{Self-distillation through data asymmetry.}
+The asymmetry between these two networks originates entirely in data space. The teacher is not a larger parameterization or a distinct expert network. It is the exact same predictive family evaluated on a richer view of the same sample. While teacher-student distillation is a standard technique, our specific contribution lies in the \emph{source} of the privileged signal. It is generated purely by evaluating the same history under a different observation process, requiring no external annotations, auxiliary sensors, or expanded datasets.
+
+\paragraph{Preserving the anti-leakage invariant.}
+To maintain a mathematically valid evaluation, the teacher and student must differ \emph{only} in their observation density. Both networks operate over the same historical window, target the same prediction times, and receive the same supervision. The teacher never observes a future state or a ground-truth label denied to the student. Without this strict boundary, the distillation term would degenerate into label leakage. We enforce this invariant through assertions over every batch key that carries supervision, validating it programmatically for both forecasting and classification tasks.
+
+\paragraph{Inference constraints.}
+At deployment, the student processes a single sparse observation to emit a prediction. The teacher network, the rich observation view, and the auxiliary forward pass are strictly training-time constructs.
+
+\subsection{Observation-process augmentation}
+\label{sec_aug}
+Privileged distillation requires the student to process sparse views. The supporting augmentation mechanism supplies these views by treating the observation process itself as nuisance variation to marginalize over. For each training trajectory, we draw $V$ independent processes from a mixture distribution $P_{\mathrm{mix}}$ and train the model on every resulting view,
+\begin{equation}
+\Oobs_v=\Sobs_v(X),\quad \Sobs_v\sim P_{\mathrm{mix}},\qquad
+\mathcal{L}_{\mathrm{task}}=\frac1V\sum_{v=1}^{V}\ell\big(f_\theta(\Oobs_v),\,Y\big),
+\label{eq_aug}
+\end{equation}
+where $\ell$ represents the masked mean squared error for forecasting or cross-entropy for classification. The ground-truth targets $Y$ remain fixed across all views, reinforcing that every view is merely a different observation mechanism applied to an identical physical episode.
+
+We intentionally avoid imposing any representation-level matching penalties. Our framework requires that $f_\theta(\Sobs_1(X))$ and $f_\theta(\Sobs_2(X))$ both yield accurate task predictions, which is a fundamentally weaker constraint than forcing their intermediate latent codes to perfectly align. This is a deliberate safety measure. Explicit representation matching often leads to degenerate collapse where all observations map to a single constant vector, requiring complex anti-collapse heuristics unrelated to the distribution shift under study. 
+
+\subsection{Complete objective}
+The unified framework modifies the task objective by introducing a single regularizing term,
+\begin{equation}
+\fbox{$\displaystyle\ \mathcal{L}=\mathcal{L}_{\mathrm{task}}+\lambda_{d}\,\mathcal{L}_{\mathrm{distill}}\ $}
+\label{eq_objective}
+\end{equation}
+where augmentation dictates the specific observation processes contributing to $\mathcal{L}_{\mathrm{task}}$. No auxiliary representation-consistency losses are required. Setting $\lambda_d=0$ and $V=1$ smoothly recovers standard empirical risk minimization. For our primary evaluations, we utilize $\lambda_d=1$ and $V=2$ alongside a frozen teacher network.
+
+\begin{algorithm}[t]
+\caption{Opera Training Step}
+\label{alg_opera}
+\begin{algorithmic}[1]
+\Require batch $(X,Y)$ with observation $(t,m)$; mixture $P_{\mathrm{mix}}$; frozen teacher $f_{\theta_T}$
+\State $\{\Sobs_v\}_{v=1}^{V}\sim P_{\mathrm{mix}}$ \Comment{Observation-process augmentation: $V$ draws of one history}
+\State $\hat{Y}_T \gets \mathrm{sg}\big[f_{\theta_T}(\Sobs_{r}(X))\big]$ \Comment{Evaluate same history through the richer view}
+\State $\mathcal{L}\gets\frac1V\sum_v \ell(f_\theta(\Sobs_v(X)),Y) + \lambda_d\sum_v \mathcal{L}_{\mathrm{distill}}$
+\State Execute one optimizer step on $\mathcal{L}$
+\end{algorithmic}
+\end{algorithm}
+
