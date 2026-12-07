@@ -1,9 +1,9 @@
 \section{Results}
 \label{sec:results}
 
-We evaluate whether OPERA's advantage over conventional training grows as more observations are dropped, how its two components contribute, and whether the advantage extends beyond the observation processes seen during training. We first compare the baseline model with OPERA across the full benchmark, then examine the contributions of observation-process augmentation and privileged observation self-distillation. Finally, we evaluate generalisation to unseen observation processes, study the additional benefit of hard observation-process mining in OPERA++, and report the computational cost.
+We evaluate whether OPERA improves robustness to observation-process shift, how its two components contribute, and how well the resulting robustness transfers beyond the observation processes seen during training. We first compare the baseline model with OPERA across the full benchmark, then examine the contributions of observation-process augmentation and privileged observation self-distillation. Finally, we evaluate generalisation to unseen observation processes, study the additional benefit of hard observation-process mining in OPERA++, and report the computational cost.
 
-\subsection{OPERA wins when observations are dropped}
+\subsection{OPERA reduces sensitivity to observation-process shift}
 \label{sec:results-main}
 
 \begin{table*}[t]
@@ -369,19 +369,15 @@ PAM activity & accuracy & 88.43{\scriptsize$\pm$1.66} & \textbf{89.48}{\scriptsi
 
 
 \textbf{Main result.}
-OPERA is built for recordings that lose observations, and that is where it pays off. Averaged over the four shifted
-conditions, it lowers MSE in 26 of 27 regular-grid forecasting cells (Table~\ref{tab:main-forecast}) and in 4 of 6
-irregular ones (Table~\ref{tab:irr-fc-shift}), and it improves the primary metric in 8 of 9 and 9 of 9 classification
-cells (Tables~\ref{tab:main-classify} and~\ref{tab:irr-cls-shift}). The gain is largest on Activity, where MSE falls by
-up to $94\%$, and smallest on USHCN, which contains all three forecasting cells in which OPERA is worse.
-
-On the original recordings there is no such advantage in forecasting: OPERA has the lower MSE in only 3 of 12 cells
-(Tables~\ref{tab:ushcn} and~\ref{tab:irr-fc-clean}). In classification it is ahead in 12 of 15 cells
-(Tables~\ref{tab:clean-classify} and~\ref{tab:irr-cls-clean}), by a smaller margin than when observations are dropped.
+OPERA consistently reduces the performance degradation caused by observation-process shift while maintaining comparable performance under the original observation process.
 
 \todo{MAIN TABLE. Rows: dataset $\times$ task $\times$ architecture. Columns should report clean performance, shifted performance for the baseline, shifted performance for OPERA, and corresponding degradation $\Delta$. Include mean and worst-case degradation where appropriate.}
 
-\subsection{What each component of OPERA contributes}
+\todo{REPORT THE CENTRAL RESULT. State the aggregate reduction in sensitivity across the benchmark, followed by the strongest and weakest settings. Use placeholders until final numbers are available.}
+
+\todo{INTERPRETATION. Emphasize that OPERA changes the model's sensitivity to the observation process rather than simply improving clean-data performance.}
+
+\subsection{The two components of OPERA provide complementary robustness}
 \label{sec:results-ablation}
 
 We next isolate the contribution of the two components of OPERA. Observation-process augmentation exposes the model to variation in how histories are observed, while privileged observation self-distillation provides task-level supervision from a richer view of the same history.
@@ -406,20 +402,14 @@ We next isolate the contribution of the two components of OPERA. Observation-pro
 
 \todo{REPORT WHETHER THE ROBUSTNESS GAIN PERSISTS ON UNSEEN PROCESSES. Avoid implying that the model memorises specific observation processes unless the experiment establishes this.}
 
-\subsection{The more observations are dropped, the larger OPERA's advantage}
+\subsection{The gap grows with the severity of the shift}
 \label{sec:q-severity}
 
-\textbf{Claim.} In forecasting, OPERA is not the better model on complete recordings. Its advantage over conventional training appears
-when observations are dropped and grows as more of them are, including beyond the severities it is trained on.
+\textbf{Claim.} The more an observation process removes, the more a conventionally trained model loses, and the
+larger the share of that loss OPERA recovers; this holds beyond the severities OPERA is trained on and, for
+natively irregular backbones, costs almost nothing on the dataset's own observation process.
 
-\textbf{Evidence.} Counting the forecasting cells in which OPERA has the lower MSE shows the trend directly. On the
-original recordings it leads in 31 of 74 cells; as random dropout rises from $0.1$ to $0.7$ in steps of $0.1$, it leads in
-65, 66, 70, 71, 72, 73 and finally all 74. The size of the lead grows as well. With natively irregular backbones the two
-arms are level on clean data ($0.8\%$ in OPERA's favour), and OPERA's MSE is $5\%$ lower at dropout $0.1$, $14\%$ at $0.4$
-and $25\%$ at $0.7$. Regular-grid backbones start $6.5\%$ behind and are $62\%$ ahead at $0.1$; their lead levels off at
-about $80\%$ from $0.5$ onwards. In classification OPERA leads in 18 of 24 cells on clean data and in 23 at $0.7$.
-
-Figures~\ref{fig:curve} and~\ref{fig:curve-regular} score the severity benchmark of
+\textbf{Evidence.} Figures~\ref{fig:curve} and~\ref{fig:curve-regular} score the severity benchmark of
 Section~\ref{sec:sev-setup} along each dimension of the observation process, for every backbone. Pooled over the 42
 cells with natively irregular backbones, vanilla error rises by $54\%$ of its clean value at random dropout $0.7$, by
 $16\%$ at stride $4$ and by $239\%$ at variable dropout $0.5$; OPERA's error rises by $16\%$, $8\%$ and $62\%$ of the
@@ -504,7 +494,7 @@ VitalDB & $-1.0\%$ & $+63\%$ & $+13\%$ & $23.4\pm1.1$ & $+15\%$ & $+13\%$ & $3.2
 \end{tabular}
 \end{table*}
 
-\subsection{OPERA++: mining hard observation processes}
+\subsection{OPERA++ improves robustness when hard processes extend the training distribution}
 \label{sec:results-hard-mining}
 
 \todo{COMPARE OPERA AND OPERA++ USING THE SAME CANDIDATE POOL. Report mean and worst-case shifted performance.}
@@ -513,16 +503,14 @@ VitalDB & $-1.0\%$ & $+63\%$ & $+13\%$ & $23.4\pm1.1$ & $+15\%$ & $+13\%$ & $3.2
 
 \todo{IMPORTANT BOUNDARY CONDITION. If OPERA++ only helps when the candidate pool contains processes harsher than the ordinary training mixture, state this explicitly rather than presenting hard mining as universally beneficial.}
 
-\subsection{OPERA adds no inference-time computation}
+\subsection{Robustness does not require additional inference-time computation}
 \label{sec:results-cost}
 
-OPERA changes only the training procedure: the privileged observation is not needed at
-inference, so the deployed model has the same parameters and the same inference path as
-the vanilla backbone. The overhead is confined to training. Across eight backbones, an
-epoch takes $1.2$--$2.2\times$ as long on PhysioNet (12$\to$36\,h) and $2.3$--$2.6\times$
-on P12, and peak GPU memory grows by at most $1.9\times$.
+\todo{COST TABLE. Report parameter count, inference latency, memory, and any relevant training-time overhead for the baseline and OPERA.}
+
+\todo{STATE CLEARLY THAT THE TEACHER AND PRIVILEGED OBSERVATION ARE USED ONLY DURING TRAINING. OPERA DOES NOT REQUIRE THE RICHER OBSERVATION OR TEACHER AT INFERENCE.}
 
 \subsection{Summary of empirical findings}
 \label{sec:results-summary}
 
-\todo{OPTIONAL. A short closing paragraph synthesising the empirical evidence: OPERA's advantage grows with the amount of dropped data, the components contribute distinct gains, and the advantage extends to unseen processes.}
+\todo{OPTIONAL. A short closing paragraph synthesising the empirical evidence: OPERA reduces sensitivity to observation-process shift, the components contribute distinct gains, robustness transfers to unseen processes, and OPERA++ can further improve robustness when hard processes are available.}

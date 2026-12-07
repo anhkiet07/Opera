@@ -10,6 +10,85 @@ Số liệu được sinh tự động từ `results/sweep` và `results/raw` b�
 
 **Đổi hướng claim (2026-12-04):** bài giờ viết rằng drop càng nhiều thì OPERA thắng càng nhiều, không claim bền hơn nói chung. Upload đè 8 file trong `paper/overleaf_fix/sections/`: `abstract`, `01_introduction`, `04_method`, `05_setup`, `06_results`, `07_discussion`, `08_conclusion`, `A1_appendix`. Bản trước khi đổi ở `archive/old_paper/sections_before_reframe_2026-12-04/`.
 
+## A. Việc cần thêm vào paper (lập 2026-12-07)
+
+*Theo bản `paper/OPERA_build_2026-12-03_21_pages.pdf`. Phần này chỉ liệt kê **việc cần thêm**, chưa sửa gì trong `paper/`. Mô tả từng phần của bài nằm ở [`PAPER_OVERVIEW.md`](PAPER_OVERVIEW.md). Làm từng phần một, xong thì đánh dấu `[x]`.*
+
+> **Lưu ý:** các mục 0–5 bên dưới viết cho bản 22 trang (04/12). Ngày 07/12 `paper/` đã được lùi về bản 21 trang, nên `paper/overleaf_fix/` không còn khớp với phần "Đổi hướng claim" ở đầu file này.
+
+### A.0 Quyết định cần có trước
+
+Các mục dưới phụ thuộc vào những quyết định này.
+
+- [ ] **Khung của bài:** "robustness / giảm độ nhạy" (bản 21 trang hiện tại) hay "OPERA dành cho dữ liệu bị drop" (bản 22 trang, ở `archive/old_paper/builds/`). Số liệu ủng hộ khung "drop".
+- [ ] **OPERA++ (hard mining):** giữ hay bỏ. Nếu giữ phải thêm một mục ở §4. Nếu bỏ phải xóa ở §3.3, §6.6, §8.
+- [ ] **Bản gốc để viết:** `paper/` trong repo hay bản Overleaf trong zip. Zip mới (15:34, 07/12) cũ hơn `paper/` và có `\ref{sec}` bị cụt ở mục 1.
+- [ ] **Abstract:** có nêu số cụ thể (31/74, 65/74, 74/74) không, có thêm câu nhận hạn chế không.
+
+### A.1 Việc của bạn thêm
+
+*(Chỗ để bạn ghi những gì bạn muốn thêm. Điền vào đây, tôi sẽ xếp vào đúng mục bên dưới.)*
+
+-
+
+### A.2 Cần thêm theo từng phần
+
+#### Abstract (`abstract.tex`)
+- [ ] Câu kết nêu kết quả, thay `[PLACEHOLDER.]`. Có bản nháp tiếng Anh, chờ duyệt.
+
+#### 1. Introduction (`01_introduction.tex`)
+- [ ] Đóng góp thứ ba (Empirical study), thay `[PLACEHOLDER.]`. Nên đặt claim chính ở đây.
+- [ ] Sửa kèm: caption Figure 1 thiếu "patient" ("one PhysioNet" thành "one PhysioNet patient").
+
+#### 4. Method (`04_method.tex`)
+- [ ] Danh sách kiểu drop dùng khi train ($P_{mix}$), lấy từ bảng ở 3.2 của overview.
+- [ ] Nói classification distill bằng loss nào (theo code: MSE trên logits).
+- [ ] Mô tả OPERA++, nếu giữ.
+- [ ] Sửa kèm: Algorithm 1 cộng distillation loss qua các view, code lấy trung bình.
+
+#### 5. Experiments (`05_setup.tex`), 6 TODO
+- [ ] Tên các model irregular chuyên dụng.
+- [ ] Số dataset `N` và số loại cảm biến `k`.
+- [ ] Trích dẫn CGMacros.
+- [ ] Bảng 4 điều kiện test và mức nặng (density 0.7, stride 3, variable 0.5, kết hợp stride 3 + variable-group 0.3), kèm mức nặng nhất khi train.
+- [ ] Danh sách các nhánh thí nghiệm (arm list).
+
+#### 6. Results (`06_results.tex`), 16 TODO
+- [ ] **6.1:** bảng chính, câu tổng hợp kết quả, đoạn diễn giải. Thêm kết quả trên dữ liệu gốc cho PhysioNet, Activity và TMix vào Table 6–7.
+- [ ] **6.1:** đoạn bàn về shift thật (Table 7: P19 bệnh viện khác, eICU), nói rõ chênh lệch nằm trong độ lệch chuẩn.
+- [ ] **6.2 và 6.3:** bảng ablation 5 seed (vanilla, chỉ augmentation, OPERA đầy đủ). **Cần chạy thí nghiệm**, hiện mới có 1 seed.
+- [ ] **6.4:** bảng kiểu drop chưa gặp. Cần tách "mức nặng hơn của kiểu đã train" khỏi "kiểu hoàn toàn mới".
+- [ ] **6.5:** câu đếm số ô thắng theo mức dropout (31/74 → 65 → 74/74), sinh bằng `scripts/count_wins.py`.
+- [ ] **6.6:** so sánh OPERA và OPERA++ cùng candidate pool, nếu giữ.
+- [ ] **6.7:** đưa bảng chi phí (đang ở phụ lục) hoặc một câu tóm tắt lên thân bài, và câu khẳng định teacher chỉ dùng lúc train.
+
+#### 7. Discussion (`07_discussion.tex`)
+- [ ] Đoạn "khi nào nên dùng OPERA" (chỉ có trong bản 22 trang).
+- [ ] Nhắc kết quả shift thật ở Table 7.
+
+#### Phụ lục A (`A1_appendix.tex`), 6 TODO
+- [ ] Trích dẫn cho CGMacros, Warpformer, CRU, DLinear, SegRNN.
+- [ ] Mô tả tiền xử lý, chọn mẫu, chia tập và chuẩn hóa cho CGMacros, NOAA ISD, VitalDB.
+- [ ] Sửa kèm A.3: bỏ điều kiện dùng kết quả OPERA khi chọn 3 backbone. Danh sách chọn ra không đổi.
+
+### A.3 Thí nghiệm cần chạy thêm
+
+Các mục không phải viết mà phải có số liệu mới.
+
+- [ ] Ablation 5 seed: vanilla, chỉ augmentation, OPERA đầy đủ (6.2, 6.3).
+- [ ] Đối chứng matched-density (cùng mật độ, khác cấu trúc), kể cả `local_mask:0.5` đang thiếu trong mọi kết quả (3.2, theo `BENCHMARK_PROTOCOL.md`).
+- [ ] Kiểu drop chưa gặp thật sự, không đi kèm stride 3 (6.4).
+- [ ] Độ giàu của view teacher (1x, 2x, 4x, dense) và chất lượng teacher, theo `THEORY_DRAFT.md` mục 6.
+- [ ] Số patch ở history cố định, để tách ảnh hưởng của history khỏi `npatch`.
+
+### A.4 Thứ tự đề xuất
+
+1. Mục A.0, bốn quyết định.
+2. Abstract.
+3. Introduction.
+4. Các mục còn lại theo thứ tự §4 → §5 → §6 → §7 → phụ lục.
+5. Thí nghiệm ở A.3 chạy song song, vì §6.2–6.4 chờ chúng.
+
 ---
 
 ## 0. Sửa lỗi compile timeout (build thử 2026-12-03 bằng Tectonic)

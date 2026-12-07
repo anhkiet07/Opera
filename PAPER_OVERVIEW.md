@@ -1,25 +1,27 @@
 # OPERA: đi qua từng phần của bài
 
-*Theo bản `paper/OPERA_build_2026-12-04_22_pages.pdf`. Số liệu lấy từ các bảng trong bài, trừ chỗ ghi nguồn khác.*
+*Theo bản `paper/OPERA_build_2026-12-03_21_pages.pdf` (commit `1c8cf1d`). Số liệu lấy từ các bảng trong bài, trừ chỗ ghi nguồn khác. Bản 22 trang ngày 04/12 (commit `23bac98`, khung "drop") đã được lùi lại; PDF của nó nằm ở `archive/old_paper/builds/OPERA_build_2026-12-04_22_pages.pdf`.*
 
 File này đi theo đúng thứ tự của bài. Mỗi đoạn được tóm tắt nội dung, kèm claim chính nếu có. Cuối mỗi phần là những chỗ cần sửa.
 
 | Phần | Nội dung | Tình trạng |
 |---|---|---|
-| [Abstract](#abstract) | Tóm tắt | Xong |
-| [1. Introduction](#1-introduction) | Vấn đề, ý tưởng, đóng góp | Gần xong |
+| [Abstract](#abstract) | Tóm tắt | Câu kết còn placeholder |
+| [1. Introduction](#1-introduction) | Vấn đề, ý tưởng, đóng góp | Gần xong, còn 1 placeholder |
 | [2. Related Work](#2-related-work) | Khác gì các bài trước | Gần xong |
 | [3. Observation-Process Shift](#3-observation-process-shift) | Định nghĩa bài toán | Gần xong, có lỗi nhỏ |
 | [4. The OPERA Framework](#4-the-opera-framework) | Phương pháp | Gần xong, thiếu OPERA++ |
 | [5. Experiments](#5-experiments) | Thiết lập thí nghiệm | Còn 6 TODO |
-| [6. Results](#6-results) | Kết quả | Còn 12 TODO, 4 mục chưa có kết quả |
-| [7. Discussion](#7-discussion-and-limitations) | Diễn giải, hạn chế | Dùng số của bản nháp cũ |
+| [6. Results](#6-results) | Kết quả | Còn 16 TODO, 4 mục chưa có kết quả |
+| [7. Discussion](#7-discussion-and-limitations) | Diễn giải, hạn chế | Dùng số của bản nháp cũ, có chỗ mâu thuẫn với bảng |
 | [8. Conclusion](#8-conclusion) | Kết luận | Cần cập nhật |
-| [Phụ lục A](#phụ-lục-a) | Chi tiết và toàn bộ kết quả | Thiếu trích dẫn, phần tiền xử lý |
+| [Phụ lục A](#phụ-lục-a) | Chi tiết, toàn bộ kết quả, bảng chi phí | Thiếu trích dẫn, phần tiền xử lý |
 | [Tổng hợp claim](#tổng-hợp-claim) | Claim nào đã đủ bằng chứng | |
 | [Việc cần làm](#việc-cần-làm) | Xếp theo ưu tiên | |
 
-**Claim chính của bài:** OPERA được làm ra cho trường hợp dữ liệu bị drop. Trên dữ liệu gốc, OPERA không hơn vanilla, và thường còn thua ở forecasting. Nhưng drop càng nhiều thì OPERA thắng càng nhiều:
+**Claim trong bản 21 trang:** OPERA "giảm độ nhạy với observation-process shift" và "giữ hiệu năng tương đương trên dữ liệu gốc" (mục 6.1).
+
+**Số liệu thực tế** (chạy `python scripts/count_wins.py`) cho thấy một câu chuyện khác, và là câu chuyện bản 22 trang đã viết: OPERA không hơn vanilla trên dữ liệu gốc, thường còn thua ở forecasting, nhưng drop càng nhiều thì OPERA thắng càng nhiều. **Bản 21 trang chưa nói điều này ở đâu cả**; bảng dưới chỉ có trong code và trong bản đã lùi:
 
 | Random dropout | Clean | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -45,9 +47,11 @@ Số âm là OPERA thua. Ở regular-grid, mức thắng tăng nhanh rồi chữ
 
 ## Abstract
 
-Dữ liệu irregular time series phụ thuộc vào cả hệ thống lẫn cách hệ thống được đo, nhưng ít ai kiểm tra model mất gì khi dữ liệu có lúc train lại thiếu lúc deploy. Bài giới thiệu OPERA, một cách train dành cho đúng trường hợp đó. OPERA cho model học trên nhiều cách đo khác nhau, và dùng một teacher thấy nhiều dữ liệu hơn để dạy student. Kiến trúc và inference giữ nguyên.
+Dữ liệu irregular time series phản ánh cả hệ thống lẫn cách hệ thống được đo, nhưng model hầu như chỉ được đánh giá trên đúng cách đo của benchmark dùng để train, nên độ bền khi cách đo đổi gần như chưa được đo. Bài giới thiệu OPERA, một cách train cho robustness với observation-process shift: cho model học trên nhiều cách đo khác nhau, và dùng một teacher thấy bản ghi giàu hơn của cùng history để dạy student. Kiến trúc, số tham số và inference giữ nguyên, teacher bị bỏ sau khi train. Câu kết, chỗ lẽ ra nêu kết quả, vẫn là `[PLACEHOLDER.]`.
 
-**Claim:** OPERA không nhằm thắng trên dữ liệu đầy đủ, nơi nó thua ở 43/74 ô forecasting. Lợi thế xuất hiện khi dữ liệu bị drop và tăng dần: thắng 65 ô ở dropout 0.1 và cả 74 ô ở 0.7.
+**Claim:** hai cơ chế chỉ tác động vào cách đo, không đụng tới model. Abstract chưa có con số nào và chưa nêu claim về kết quả.
+
+**Cần sửa:** thay placeholder cuối bằng kết quả. Nếu chọn khung "drop" của bản 22 trang thì có sẵn câu: OPERA thua vanilla ở 43/74 ô forecasting trên dữ liệu gốc, nhưng thắng 65 ô ở dropout 0.1 và cả 74 ô ở 0.7.
 
 ---
 
@@ -89,17 +93,18 @@ Bài lấy cùng một bệnh nhân, xóa bớt dữ liệu theo nhiều kiểu,
 
 ### Đoạn 5: ý tưởng của OPERA
 
-OPERA được thiết kế cho trường hợp dữ liệu bị drop khi deploy. Mục tiêu không phải thắng trên dữ liệu đầy đủ, mà là có lợi thế tăng dần khi dữ liệu mất nhiều hơn. Model được học trên nhiều cách đo khác nhau, và một teacher thấy dữ liệu đầy đủ sẽ dạy student cái gì thật sự dự đoán được.
+Bài hỏi: nếu cách đo có thể đổi lúc deploy, có làm model robust được bằng cách cho nó thấy nhiều cách đo khác nhau lúc train không? OPERA trả lời bằng hai cơ chế, giải thích như hai pha. Pha 1 (augmentation) tạo ra nhiều bản bị drop của mỗi history. Nhưng học thẳng từ dữ liệu bị thưa sang nhãn cứng dễ bị overfit vào tương quan giả trong kiểu thiếu dữ liệu, nên pha 2 (distillation) đóng vai regularizer: teacher thấy bản đầy đủ, student thấy các bản thưa, student học khớp dự đoán của teacher ngoài nhãn thật. Teacher "lọc tín hiệu", truyền cái gì thật sự dự đoán được. Bản đầy đủ và teacher chỉ dùng lúc train.
 
-**Claim:** hai cơ chế bổ sung cho nhau. Bài chưa có ablation cho claim này ([xem 6.2 và 6.3](#62-và-63-từng-thành-phần-đóng-góp-gì-trống)).
+**Claim:** hai cơ chế bổ sung cho nhau, và student học được biểu diễn "bền hơn" vì không còn nhớ nhiễu của dữ liệu thưa. Bài chưa có ablation cho cả hai ([xem 6.2 và 6.3](#62-và-63-từng-thành-phần-đóng-góp-gì-trống)). Mục tiêu được phát biểu là *robustness* nói chung, không giới hạn ở trường hợp dữ liệu bị drop.
 
 ### Đoạn 6: đóng góp
 
-Bài nêu ba đóng góp: định nghĩa observation-process shift kèm cách đánh giá, phương pháp OPERA, và kết quả cho thấy drop càng nhiều thì OPERA thắng càng nhiều. Đóng góp thứ nhất hứa đánh giá cả trên kiểu drop chưa gặp, nhưng mục 6.4 đang trống.
+Bài nêu ba đóng góp: định nghĩa observation-process shift kèm cách đánh giá, phương pháp OPERA, và một nghiên cứu thực nghiệm. **Đóng góp thứ ba chỉ là `[PLACEHOLDER.]`**, và đóng góp thứ nhất hứa đánh giá cả trên kiểu drop chưa gặp, nhưng mục 6.4 đang trống.
 
 **Cần sửa ở Introduction:**
+- Điền đóng góp thứ ba. Đây là chỗ nên đặt claim chính, ví dụ số ô thắng theo mức dropout.
 - Đoạn 5 gọi hai cơ chế là "Phase 1" và "Phase 2", nghe như train hai giai đoạn. Thực tế student học cả hai cùng lúc bằng một loss.
-- Sửa vai trò của teacher ở đoạn 5 sau khi có ablation.
+- Câu "student học biểu diễn bền hơn" và "teacher lọc tương quan giả" chưa có bằng chứng.
 - Caption Figure 1 thiếu chữ: "one PhysioNet" cần thành "one PhysioNet patient".
 
 ---
@@ -285,18 +290,18 @@ Forecasting dùng MSE và MAE; P12 và P19 dùng AUROC và AUPRC; PAM dùng accu
 
 | Mục | Claim trong tiêu đề | Tình trạng |
 |---|---|---|
-| 6.1 | OPERA thắng khi dữ liệu bị drop | Có 8 bảng và phần chữ, còn 1 TODO |
+| 6.1 | OPERA giảm độ nhạy với shift (tiêu đề trong bài) | Có 8 bảng, nhưng phần chữ chỉ có 1 đoạn chung chung và 3 TODO |
 | 6.2 | Từng thành phần đóng góp gì | Trống |
 | 6.3 | Teacher giúp thêm ngoài augmentation | Trống |
 | 6.4 | Tổng quát sang kiểu drop chưa gặp | Trống |
-| 6.5 | Drop càng nhiều, lợi thế của OPERA càng lớn | **Viết xong** |
+| 6.5 | Khoảng cách tăng theo mức drop | **Viết xong**, nhưng claim và phần mở đầu chưa có số ô thắng |
 | 6.6 | OPERA++ (hard mining) | Trống |
-| 6.7 | Không tốn thêm khi inference | **Viết xong** |
+| 6.7 | Robustness không cần thêm tính toán lúc inference | Trống ở thân bài; bảng chi phí nằm ở phụ lục |
 | 6.8 | Tổng kết | Trống, không bắt buộc |
 
-### 6.1 OPERA thắng khi dữ liệu bị drop
+### 6.1 OPERA giảm độ nhạy với shift
 
-OPERA thắng ở hầu hết các ô khi dữ liệu bị drop, nhiều nhất ở Activity và ít nhất ở USHCN. Trên dữ liệu gốc, OPERA chỉ thắng 3/12 ô forecasting, còn classification thắng 12/15 ô nhưng với khoảng cách nhỏ hơn. Table 2–5 là kết quả khi shift, trung bình trên 4 điều kiện. Table 6–9 là kết quả trên dữ liệu gốc.
+Phần chữ chỉ có một đoạn "Main result": *OPERA consistently reduces the performance degradation caused by observation-process shift while maintaining comparable performance under the original observation process*. Vế sau **không khớp với bảng**: trên dữ liệu gốc OPERA chỉ có MSE thấp hơn ở 3/12 ô forecasting (Table 6, 8), còn ở classification thắng 12/15 ô với khoảng cách nhỏ. Table 2–5 là kết quả khi shift, trung bình trên 4 điều kiện, và cho thấy OPERA thắng nhiều nhất ở Activity, ít nhất ở USHCN. Table 6–9 là kết quả trên dữ liệu gốc.
 
 **Table 2: forecasting, regular-grid, khi shift.** MSE giảm bao nhiêu khi dùng OPERA. Tốt hơn ở 26/27 ô:
 
@@ -351,6 +356,8 @@ Chữ đậm là chỗ OPERA kém hơn. OPERA giúp nhiều nhất ở Activity 
 Mọi chênh lệch đều nhỏ hơn độ lệch chuẩn, nên **chưa thấy OPERA giúp gì với shift thật**. Phần chữ chưa nhắc tới kết quả này.
 
 **Cần sửa ở 6.1:**
+- **3 TODO còn lại:** bảng chính, "report the central result" và "interpretation". Hai cái sau là chỗ để nêu con số tổng hợp, và phần diễn giải đang yêu cầu nhấn mạnh rằng OPERA đổi độ nhạy chứ không cải thiện dữ liệu gốc, nên cần chọn khung trước.
+- Câu "maintaining comparable performance" cần sửa hoặc bỏ, vì regular-grid thua 6.5% trên dữ liệu gốc (xem A.5).
 - **Thiếu kết quả trên dữ liệu gốc cho Table 2:** Table 6 chỉ có USHCN, không có PhysioNet và Activity. Table 6 và 7 cũng không có TimeMixer, đúng là backbone có hai ô kém hơn khi shift.
 - **Backbone không khớp giữa các bảng:** Table 4–5 dùng GRU-D, mTAND, Warpformer. Table 10 dùng GRU-D, GraFITi, t-PatchGNN, và A.3 nói mTAND với Warpformer không đạt tiêu chuẩn. Reviewer có thể hỏi vì sao.
 - Caption Table 6 ghi là backbone irregular, nhưng bảng là regular-grid. Caption còn lặp câu "All values ×10⁻²" và hứa có ± std nhưng bảng không có.
@@ -383,11 +390,13 @@ Nếu thêm seed mà vẫn đúng, câu claim nên là: *augmentation giúp mode
 
 Bản nháp cũ có bảng "unseen" trên PhysioNet (1 seed), nhưng **không nên chép lại nguyên văn**. Nó gọi 9 điều kiện là "kiểu chưa từng gặp", trong khi nhiều điều kiện chỉ là mức nặng hơn của kiểu đã train.
 
-### 6.5 Drop càng nhiều, lợi thế của OPERA càng lớn
+### 6.5 Khoảng cách tăng theo mức drop
 
 Đây là mục mạnh nhất của bài. Bài chia thành ba đoạn: Claim, Evidence, Interpretation.
 
-**Claim:** ở forecasting, OPERA không phải model tốt hơn trên dữ liệu đầy đủ. Lợi thế xuất hiện khi dữ liệu bị drop và tăng dần, kể cả ở các mức nặng hơn lúc train. Bằng chứng trực tiếp nhất là số ô thắng theo mức dropout, trong bảng ở đầu file này.
+**Claim (theo bài):** drop càng nhiều thì vanilla mất càng nhiều, và OPERA lấy lại một phần càng lớn của phần mất đó; điều này đúng cả ở mức nặng hơn lúc train, và với backbone irregular thì gần như không tốn gì trên dữ liệu gốc.
+
+**Ghi chú:** bản 21 trang **không có** câu đếm số ô thắng theo mức dropout (31/74 → 65 → … → 74/74) mà bản 22 trang dùng làm bằng chứng đầu tiên. Số đó nằm ở bảng đầu file này và sinh được bằng `scripts/count_wins.py`. Bằng chứng trong bản này là các hình pooled và Table 10.
 
 **Evidence, Figure 3–5: lỗi tăng bao nhiêu so với vanilla trên dữ liệu gốc**
 
@@ -438,9 +447,17 @@ Tên này đang chỉ hai thứ khác nhau. Trong bài, OPERA++ là *hard mining
 | Hard mining | Giảm 1.3% (trung vị), tốt hơn ở 57/84 cặp | Tăng 0.8% |
 | Dùng vector $r$ | Không khác biệt có ý nghĩa (p = 0.18) | Không khác biệt có ý nghĩa (p = 0.24) |
 
-### 6.7 Chi phí
+### 6.7 Chi phí (thân bài trống)
 
-**Claim:** OPERA không tốn thêm gì khi inference. Khi train, mỗi epoch lâu hơn 1.2–2.2 lần trên PhysioNet và 2.3–2.6 lần trên P12. Bộ nhớ GPU tăng tối đa 1.9 lần.
+Mục này chỉ có hai TODO: bảng chi phí, và một câu khẳng định teacher cùng bản đầy đủ chỉ dùng lúc train. Bảng chi phí đã có ở cuối phụ lục (mục "Computational cost", Table 17), trên PhysioNet 12→36 h và P12, cho 8 backbone:
+
+- **Inference và tham số:** giống hệt vanilla, vì chỉ train khác.
+- **Thời gian train mỗi epoch:** 1.2–2.2 lần trên PhysioNet (GRU-D 8.8→18.5 s, Warpformer 4.1→5.0 s) và 2.3–2.6 lần trên P12.
+- **Bộ nhớ GPU:** tăng tối đa 1.9 lần (GraFITi PhysioNet 3,467→6,387 MB).
+
+**Claim:** không cần teacher hay bản đầy đủ lúc inference. **Đủ bằng chứng**, nhưng thân bài chưa viết gì, và tiêu đề đang nói "robustness does not require...".
+
+**Cần sửa:** đưa bảng chi phí hoặc một câu tóm tắt lên thân bài, xóa 2 TODO.
 
 ### 6.8 Tổng kết (trống)
 
@@ -450,40 +467,39 @@ Không bắt buộc. Có thể bỏ, vì Conclusion đã làm việc này.
 
 ## 7. Discussion and Limitations
 
-### Đoạn 1: khi nào nên dùng OPERA
+### Đoạn 1: hai cơ chế, hai việc khác nhau
 
-OPERA dành cho nơi deploy có dữ liệu bị thiếu. Nếu dữ liệu lúc deploy đầy đủ như lúc train thì nên dùng vanilla, nhất là với backbone regular-grid.
+Augmentation làm model bớt nhạy với shift, và được nói là không mất gì trên dữ liệu gốc. Distillation tăng độ chính xác tuyệt đối, cả clean lẫn shift, ở những task bị giới hạn bởi thông tin, và không đổi tỷ lệ suy giảm tương đối. Bài tách riêng hai việc để claim chính vẫn kiểm chứng được, và không claim cấu hình đầy đủ luôn là tốt nhất: trên PhysioNet, lỗi shift tốt nhất đến từ augmentation cộng pool mining khắc nghiệt hơn; trên USHCN 1 tháng, clean và shift trung bình tốt nhất đến từ augmentation cộng distillation, không mining.
 
-### Đoạn 2: hai cơ chế, hai việc khác nhau
+**Nhận xét:** đoạn này khớp số sơ bộ 1 seed, nhưng bài chưa có bảng nào để kiểm tra. Ý "augmentation không mất gì trên dữ liệu gốc" **mâu thuẫn với bảng**: 16 ô regular-grid mất hơn 5% (A.5), và Table 6 cho thấy OPERA thắng trên dữ liệu gốc ở 2/6 ô.
 
-Augmentation chuẩn bị cho model gặp dữ liệu bị drop, còn teacher tăng độ chính xác nói chung.
+### Đoạn 2: cách đọc $\Delta$
 
-**Nhận xét:** đoạn này khớp với số sơ bộ 1 seed, nhưng bài chưa có bảng nào để kiểm tra.
+$\Delta$ chia cho điểm clean của chính model, nên một model kém đều ở mọi điều kiện nhìn như bền. Ví dụ USHCN 1 tháng: tỷ lệ của baseline là +1.9%, gần với +1.5% của cấu hình đầy đủ, nhưng lỗi của baseline cao hơn ở mọi điều kiện, và lỗi clean của nó (0.53787) còn cao hơn lỗi *khi shift* của cấu hình đầy đủ (0.52871). Lỗi thứ hai là chọn metric: ở P12, cross-entropy giảm khi shift nhẹ trong khi AUROC và AUPRC giảm, nên bài tính degradation phân loại trên 1−AUROC. P12 thành ca bình thường (+11.4% baseline, +7.2% với phương pháp).
 
-### Đoạn 3: cách đọc $\Delta$
+**Nhận xét:** các số này lấy từ bản nháp cũ, không có trong bảng nào của bài.
 
-$\Delta$ có thể đánh lừa, vì một model kém đều ở mọi điều kiện vẫn có $\Delta$ nhỏ. Bài lấy USHCN 1 tháng và P12 làm ví dụ.
+### Đoạn 3: hạn chế
 
-**Nhận xét:** ý đúng, nhưng các số này lấy từ bản nháp cũ, không có trong bảng nào của bài.
-
-### Đoạn 4: hạn chế
-
-Các kiểu drop là nhân tạo, chưa phải thay đổi cách đo thật, và chỉ kết hợp tối đa hai kiểu. Bài chưa thử thay đổi lượng dữ liệu teacher được thấy. Chênh lệch nhỏ hơn độ lệch chuẩn thì chưa nên tin.
+Các bảng là trung bình 5 seed, chênh lệch nhỏ hơn độ lệch chuẩn thì chưa nên tin. Các kiểu drop là mô phỏng trên dữ liệu thật, yếu hơn một shift thật giữa hai môi trường thu thập. Chỉ ghép tối đa hai kiểu, và các kiểu "chưa gặp" lấy từ cùng bộ nine-primitive với pool train. Hai backbone gắn với hai task chứ không bắt chéo. USHCN không được chuẩn hóa min-max theo pipeline gốc, nên lỗi ở đơn vị thô, không so được độ lớn với các setting khác. Teacher luôn thấy bản gốc đầy đủ, bài chưa đổi độ giàu của view teacher.
 
 **Cần sửa ở mục 7:**
-- Bài viết rằng chỉ có hai backbone, mỗi backbone gắn với một task. Điều này đã cũ: bài có 11 backbone, 8 trong số đó chạy cả hai task.
-- Cần nhắc tới kết quả shift thật ở Table 7.
+- "Hai backbone, mỗi backbone gắn một task" đã cũ: bài có 11 backbone, 8 trong số đó chạy cả hai task.
+- "Nine-primitive" thực ra chỉ có 8 kiểu.
+- Không nhắc kết quả shift thật ở Table 7 (P19 bệnh viện khác, eICU).
+- Không có đoạn "khi nào nên dùng OPERA". Đoạn đó chỉ có trong bản 22 trang.
 
 ---
 
 ## 8. Conclusion
 
-Bài nhắc lại rằng cách đo có thể thay đổi độc lập với diễn biến thật, và điều đó làm model kém đi từ vài phần trăm đến hơn 10 lần. OPERA tận dụng việc lúc train có dữ liệu đầy đủ hơn lúc deploy: teacher tăng độ chính xác, augmentation chuẩn bị cho dữ liệu bị drop, còn hard mining chỉ giúp khi kiểu drop đủ khó. Trên dữ liệu đầy đủ OPERA thua ở hơn nửa số ô forecasting, nhưng drop càng nhiều thì thắng càng nhiều, đến khi thắng ở mọi ô. Câu hỏi mở là teacher nên thấy nhiều hơn student bao nhiêu, và thay đổi cách đo thật có giống mô phỏng không.
+Dữ liệu irregular là sản phẩm của diễn biến thật và cách đo, và cách đo có thể đổi độc lập với diễn biến thật. Bài nêu cách đánh giá có kiểm soát, rồi thấy mức suy giảm từ vài phần trăm đến hơn một bậc độ lớn trên 7 task setting, mà mật độ dữ liệu một mình không giải thích được. Phương pháp dùng một bất đối xứng: lúc train, và chỉ lúc train, cùng một history có thể được quan sát giàu hơn lúc deploy. Distillation biến bản giàu đó thành target cho student, và tăng độ chính xác tuyệt đối khi view thưa chưa đủ để xác định target. Augmentation cung cấp các view và là phần làm giảm độ nhạy với shift. Hard mining giúp lỗi tệ nhất, nhưng chỉ khi pool ứng viên khắc nghiệt hơn hỗn hợp mà augmentation đã dùng, nên được trình bày như phần mở rộng có điều kiện. Cả ba không đổi gì lúc deploy: chỉ cần một quan sát thưa và student. Câu hỏi mở: lợi ích đổi thế nào theo độ chênh giữa view teacher và student, và shift thật giữa hai môi trường thu thập có giống mô phỏng không.
 
 **Cần sửa:**
 - Vai trò từng thành phần được viết như đã chứng minh, trong khi 6.2, 6.3 và 6.6 đang trống.
 - "Seven task settings" đã cũ.
 - Câu hỏi mở cuối cùng đã có kết quả ban đầu ở Table 7.
+- Kết luận nói augmentation "làm giảm độ nhạy" nhưng không có câu nào cho biết OPERA thua vanilla trên dữ liệu gốc ở forecasting.
 
 ---
 
@@ -557,29 +573,38 @@ Số gốc của 3 backbone irregular (Table 13–14) và 3 backbone regular-gri
 
 ---
 
+### A.7 Chi phí tính toán
+
+Table 17 (bảng cuối phụ lục): số tham số, thời gian inference, thời gian train mỗi epoch và bộ nhớ GPU đỉnh, cho 8 backbone, trên PhysioNet 12→36 h và P12. OPERA chỉ đổi cách train nên model deploy có cùng số tham số. Chi phí train đến từ các view bổ sung mỗi bước. Số liệu nêu ở [6.7](#67-chi-phí-thân-bài-trống).
+
+---
+
 ## Tổng hợp claim
 
 | # | Claim | Viết ở mục | Bằng chứng hiện có | Đủ chưa? |
 |---|---|---|---|---|
 | 1 | Cách đo thay đổi làm model kém đi nhiều | 1, 3 | Table 2–5, Table 10, Figure 3–5 | **Đủ** |
 | 2 | Mất *cái gì* quan trọng, không chỉ mất *bao nhiêu* | 1, 3.2 | Figure 1: một channel của một bệnh nhân | Một phần |
-| 3 | OPERA thắng vanilla khi dữ liệu bị drop | 6.1 | Tốt hơn ở 26/27 ô (Table 2) và 8/9 ô (Table 3) | **Đủ** |
-| 4 | **Claim chính:** drop càng nhiều, OPERA thắng càng nhiều | Abstract, 1, 6.5, 7, 8 | Số ô forecasting thắng: 31 (clean) → 65 (0.1) → 74 (0.7); Figure 3–7, Table 10 | **Đủ** |
-| 5 | Trên dữ liệu gốc, OPERA không hơn vanilla ở forecasting | Abstract, 1, 6.1, 6.5, 7, 8 | Irregular ngang nhau; regular-grid thua 30/32 ô | **Đủ** |
+| 3 | OPERA thắng vanilla khi dữ liệu bị drop | 6.1 | Tốt hơn ở 26/27 ô (Table 2) và 8/9 ô (Table 3) | **Đủ**, nhưng 6.1 chưa viết thành chữ |
+| 4 | Drop càng nhiều, OPERA thắng càng nhiều | 6.5 (chỉ dạng "khoảng cách tăng"), không có ở Abstract, 1, 7, 8 | Số ô forecasting thắng: 31 (clean) → 65 (0.1) → 74 (0.7); Figure 3–7, Table 10 | Số liệu **đủ**, bài **chưa viết** claim này |
+| 5 | Trên dữ liệu gốc, OPERA không hơn vanilla ở forecasting | A.5 (cột clean cost) | Irregular ngang nhau; regular-grid thua 30/32 ô | Số liệu **đủ**, nhưng 6.1 và 7 viết ngược lại ("comparable", "không mất gì") |
 | 6 | Hai thành phần của OPERA đều có đóng góp | 1, 4, 6.2, 6.3, 7, 8 | Số sơ bộ 1 seed, chưa có trong bài | **Chưa đủ** |
 | 7 | OPERA tổng quát sang kiểu mất dữ liệu chưa từng gặp | 1, 6.4 | Chủ yếu là mức *nặng hơn* của các kiểu đã train | Một phần |
 | 8 | OPERA++ tốt hơn nữa | 6.6, 8 | Kết quả ngoài bài cho thấy gần như không hơn OPERA | **Chưa đủ** |
-| 9 | Không tốn thêm gì khi inference | 4, 6.7 | Cùng kiến trúc, cùng số tham số | **Đủ** |
+| 9 | Không tốn thêm gì khi inference | 4, A.7 | Cùng kiến trúc, cùng số tham số; Table 17 | **Đủ**, thân bài chưa viết (6.7) |
 
 ---
 
 ## Việc cần làm
 
-1. **Chạy ablation với 5 seed:** vanilla, chỉ augmentation, và OPERA đầy đủ. Claim 6 phụ thuộc vào nó. Nếu không chạy, phải bỏ 6.2–6.3 và viết lại các đoạn liên quan ở mục 1, 4, 7, 8.
-2. **Quyết định giữ hay bỏ OPERA++.** Tôi nghiêng về **bỏ**: nó gần như không hơn OPERA, tên đang chỉ hai thứ khác nhau, và mục 4 chưa mô tả nó.
-3. **Xem lại tên bài.** "Robust Representation Learning" không còn khớp với claim mới.
-4. **Bổ sung kết quả trên dữ liệu gốc cho Table 2**, và giải thích vì sao Table 4–5 dùng backbone khác Table 10.
-5. **Bỏ điều kiện dùng kết quả OPERA** khi chọn 3 backbone (A.3). Danh sách được chọn không đổi.
-6. **Bàn về shift thật ở Table 7**, trước khi reviewer hỏi.
-7. **Viết mục 6.4, hoặc thu hẹp claim** thành "tổng quát sang mức drop nặng hơn".
-8. **Sửa các lỗi nhỏ** ở cuối từng phần: $P_{mix}$, 4 điều kiện test, Algorithm 1, caption, trích dẫn.
+1. **Chọn khung cho bài trước khi sửa gì khác:** "robustness / giảm độ nhạy" (bản 21 trang hiện tại) hay "OPERA dành cho dữ liệu bị drop" (bản 22 trang, đã lùi). Số liệu ủng hộ khung thứ hai, vì claim 4 và 5 đúng còn câu "comparable on clean" thì sai. Chọn xong thì phải sửa đồng bộ Abstract, Introduction, 6.1, 6.5, 7, 8.
+2. **Chạy ablation với 5 seed:** vanilla, chỉ augmentation, và OPERA đầy đủ. Claim 6 phụ thuộc vào nó. Nếu không chạy, phải bỏ 6.2–6.3 và viết lại các đoạn liên quan ở mục 1, 4, 7, 8.
+3. **Quyết định giữ hay bỏ OPERA++.** Tôi nghiêng về **bỏ**: nó gần như không hơn OPERA, tên đang chỉ hai thứ khác nhau (hard mining trong bài, vector mô tả $r$ trong kết quả), và mục 4 chưa mô tả nó.
+4. **Điền các placeholder:** Abstract, đóng góp thứ ba ở Introduction, và 6 TODO ở mục 5, 16 TODO ở mục 6, 6 TODO ở phụ lục.
+5. **Xem lại tên bài.** "Robust Representation Learning" không còn khớp với số liệu nếu chọn khung "drop".
+6. **Bổ sung kết quả trên dữ liệu gốc cho Table 2**, và giải thích vì sao Table 4–5 dùng backbone khác Table 10.
+7. **Bỏ điều kiện dùng kết quả OPERA** khi chọn 3 backbone (A.3). Danh sách được chọn không đổi.
+8. **Bàn về shift thật ở Table 7**, trước khi reviewer hỏi.
+9. **Viết mục 6.4, hoặc thu hẹp claim** thành "tổng quát sang mức drop nặng hơn".
+10. **Đưa bảng chi phí lên thân bài** (6.7) hoặc viết một câu tóm tắt, rồi xóa 2 TODO.
+11. **Sửa các lỗi nhỏ** ở cuối từng phần: $P_{mix}$, 4 điều kiện test, Algorithm 1, caption, trích dẫn.
